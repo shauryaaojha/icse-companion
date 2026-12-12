@@ -1,0 +1,54 @@
+<Window x:Class="Companion.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:onboarding="clr-namespace:Companion.Desktop.Features.Onboarding"
+        xmlns:now="clr-namespace:Companion.Desktop.Features.Now"
+        Title="ICSE Companion" Width="1056" Height="740" MinWidth="600" MinHeight="460"
+        FontFamily="Segoe UI Variable, Segoe UI" FontSize="14"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="196" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Margin="12" Padding="16" CornerRadius="18"
+                Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="Development preview" TextWrapping="Wrap" FontSize="12" />
+                <StackPanel>
+                    <TextBlock Text="ICSE Companion" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,26" />
+                    <ListBox AutomationProperties.Name="Navigation" ItemsSource="{Binding Pages}"
+                             SelectedItem="{Binding Page}" Background="Transparent" BorderThickness="0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Focusable="False">
+            <Grid Margin="24,32,28,28" MaxWidth="720">
+                <onboarding:OnboardingView DataContext="{Binding Onboarding}"
+                    Visibility="{Binding DataContext.ShowSetup, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource VisibleWhenTrue}}" />
+                <StackPanel Visibility="{Binding ShowSetup, Converter={StaticResource HiddenWhenTrue}}">
+                    <TextBlock Style="{StaticResource PageHeading}" Text="{Binding Page}" Margin="0,0,0,22" />
+                    <now:NowView DataContext="{Binding Dashboard}"
+                        Visibility="{Binding DataContext.ShowNow, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource VisibleWhenTrue}}" />
+                    <Border Style="{StaticResource ReadingCard}" Visibility="{Binding ShowProgress, Converter={StaticResource VisibleWhenTrue}}">
+                        <StackPanel>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Text="Practice progress" />
+                            <TextBlock Text="{Binding Dashboard.ProgressSummary}" Style="{StaticResource BodyCopy}" Margin="0,10,0,0" />
+                            <TextBlock Text="Registered subjects" FontWeight="SemiBold" Margin="0,20,0,3" />
+                            <TextBlock Text="{Binding Dashboard.RegisteredSubjects}" Style="{StaticResource BodyCopy}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource ReadingCard}" Visibility="{Binding ShowNext, Converter={StaticResource VisibleWhenTrue}}">
+                        <StackPanel>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Text="Next study action" />
+                            <TextBlock Text="{Binding Dashboard.NextSuggestion}" Style="{StaticResource BodyCopy}" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding Dashboard.Status}" Margin="0,14,0,0" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>

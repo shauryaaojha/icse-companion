@@ -1,0 +1,31 @@
+# ICSE Companion
+
+Windows 11 Home desktop study companion. See the [build documentation](docs/README.md), [Windows Home architecture decision](docs/windows-home.md) and [phase plan](docs/build-phases.md).
+
+## Run locally
+
+Use the SDK in [global.json](global.json). If the SDK is installed per-user at the path used on this laptop, add it to PATH in the current PowerShell session.
+
+```powershell
+$env:DOTNET_ROOT = Join-Path $env:LOCALAPPDATA 'ICSECompanionDev/dotnet'
+$env:Path = "$env:DOTNET_ROOT;$env:Path"
+dotnet restore ICSE.Companion.sln --locked-mode
+dotnet build ICSE.Companion.sln --no-restore --warnaserror
+```
+
+Start the Home broker in one terminal and the desktop app in a second. Use the same SDK environment and Windows user in both.
+
+```powershell
+dotnet run --project src/Companion.Service --no-build -- --local
+```
+
+```powershell
+dotnet run --project src/Companion.Desktop --no-build
+```
+
+Complete Setup to import registered subjects into SQLite. The Now, Progress and Next screens refresh the local snapshot automatically. The default profile is `%LOCALAPPDATA%\ICSECompanion\Development`. Set `ICSE_COMPANION_DEV_PROFILE` to the same absolute scratch directory in both terminals to isolate test data. Close the app and stop the broker with Ctrl+C before switching profiles.
+
+## MCP fixture
+
+For MCP protocol diagnostics, run the broker with `--fixture` and point a local stdio MCP test client at the built `Companion.Mcp.exe` with argument `--fixture`. The fixture tools `fixture_status` and `fixture_write_receipt` use a separate pipe and in-memory data. The write requires a UUID request ID and returns the same revision on retry. Real ChatGPT Desktop installation and production tools are separate milestones.
+
