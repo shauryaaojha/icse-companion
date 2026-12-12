@@ -25,12 +25,14 @@ public sealed partial class StudyDatabase
             long? concept = input.ConceptId is null ? null : ParseId(input.ConceptId, "conceptId");
             if (concept is not null)
             {
-                long? known = (long?)OptionalScalar(c, tx, """
-                    SELECT x.chapter_id FROM concept x JOIN chapter ch ON ch.id=x.chapter_id
+                using var lookup = Command(c, tx, """
+                    SELECT x.chapter_id,COALESCE(x.merged_into_id,x.id) FROM concept x JOIN chapter ch ON ch.id=x.chapter_id
                     WHERE x.id=$concept AND ch.subject_id=$subject;
                     """, ("$concept", concept.Value), ("$subject", subject));
-                Require(known is not null && (chapter is null || chapter == known), "NOT_FOUND", "Concept does not belong to the selected chapter or subject.");
-                chapter = known;
+                using var match = lookup.ExecuteReader();
+                Require(match.Read() && (chapter is null || chapter == match.GetInt64(0)), "NOT_FOUND", "Concept does not belong to the selected chapter or subject.");
+                chapter = match.GetInt64(0);
+                concept = match.GetInt64(1);
             }
 
             if (chapter is null)
@@ -53,7 +55,7 @@ public sealed partial class StudyDatabase
                 Require(title is not null, "INVALID_INPUT", "Provide a title for a new concept.");
                 string key = NoteKey(title!);
                 concept = (long?)OptionalScalar(c, tx, """
-                    SELECT id FROM concept WHERE chapter_id=$chapter AND title_key=$key;
+                    SELECT COALESCE(merged_into_id,id) FROM concept WHERE chapter_id=$chapter AND title_key=$key;
                     """, ("$chapter", chapter.Value), ("$key", key));
                 if (concept is null)
                 {
@@ -111,7 +113,7 @@ public sealed partial class StudyDatabase
         using (var command = Command(c, tx, """
             SELECT x.id,x.title,x.note_text,n.page_label,n.handwritten_at
             FROM concept x LEFT JOIN concept_notebook n ON n.concept_id=x.id
-            WHERE x.chapter_id=$chapter AND x.id>$cursor ORDER BY x.id LIMIT 101;
+            WHERE x.chapter_id=$chapter AND x.merged_into_id IS NULL AND x.id>$cursor ORDER BY x.id LIMIT 101;
             """, ("$chapter", chapter), ("$cursor", cursor)))
         using (var rows = command.ExecuteReader())
         {
@@ -136,8 +138,9 @@ public sealed partial class StudyDatabase
                    OR EXISTS (SELECT 1 FROM retest r WHERE r.id=a.retest_id AND r.concept_id=$id))
                 ORDER BY a.submitted_at DESC,a.id DESC LIMIT 1;
                 """, ("$id", entry.Id));
+            string[] aliases = Strings(c, tx, "SELECT title FROM concept WHERE merged_into_id=$id ORDER BY title;", ("$id", entry.Id));
             results.Add(new(Id(entry.Id), entry.Title, entry.Note, counts.Questions, counts.Papers, variations,
-                entry.Page, entry.Handwritten, independent, due));
+                entry.Page, entry.Handwritten, independent, due, aliases, ConceptQuestions(c, tx, entry.Id)));
         }
 
         string[] uncovered = Strings(c, tx, """
@@ -146,7 +149,7 @@ public sealed partial class StudyDatabase
                 JOIN paper p ON p.id=qp.paper_id WHERE qt.topic_id=st.id AND qp.stage='completed' AND p.purpose='practice'
             ) ORDER BY st.topic_key LIMIT 100;
             """, ("$chapter", chapter));
-        return new(input.ChapterId, title!, [.. results], uncovered, nextCursor);
+        return new(input.ChapterId, title!, [.. results], uncovered, nextCursor, ChapterTopics(c, tx, chapter));
     }
 
     private static StudyChapter[] ListChapters(SqliteConnection c, SqliteTransaction tx, long subject)

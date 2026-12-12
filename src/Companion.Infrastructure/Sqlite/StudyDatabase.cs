@@ -9,8 +9,8 @@ public sealed record StudyReadModel(long Revision, string[] Subjects, int PaperC
 
 public sealed partial class StudyDatabase
 {
-    private const int CurrentVersion = 6;
-    private static readonly string[] Migrations = ["001-foundation.sql", "002-study.sql", "003-tutoring.sql", "004-revision.sql", "005-mock.sql", "006-timing.sql"];
+    private const int CurrentVersion = 7;
+    private static readonly string[] Migrations = ["001-foundation.sql", "002-study.sql", "003-tutoring.sql", "004-revision.sql", "005-mock.sql", "006-timing.sql", "007-concept-merge.sql"];
     private readonly string connectionString;
     private readonly string databasePath;
 

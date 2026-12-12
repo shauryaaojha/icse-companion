@@ -16,9 +16,11 @@ public sealed record ConceptSaved(string? ConceptId, string? PendingMappingId, b
     int PaperCount, string NoteSaveStatus, string NoteText, bool HandwrittenConfirmed);
 public sealed record ConceptRevision(string Id, string Title, string NoteText, int QuestionCount, int PaperCount,
     string[] Variations, string? NotebookPage, bool HandwrittenConfirmed, StudyAttempt? LastIndependentResult,
-    string? NextRetestAt);
+    string? NextRetestAt, string[] Aliases, ConceptQuestion[] Sources);
 public sealed record ChapterRevision(string ChapterId, string Title, ConceptRevision[] Concepts, string[] UncoveredTopics,
-    string? NextCursor);
+    string? NextCursor, ChapterTopic[] Topics);
+public sealed record ConceptQuestion(string Id, string Label);
+public sealed record ChapterTopic(string Id, string Title);
 
 public sealed record MistakeInput(string Category, string Correction, string? ConceptId = null, string? MissedPoint = null);
 public sealed record AttemptInput(Guid RequestId, string SessionId, int ExpectedSessionVersion, string Assistance,

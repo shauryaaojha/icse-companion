@@ -46,7 +46,7 @@ ChatGPT Desktop account remain an eligibility gate.
 
 Use Library to add registered chapters and verified exam times in India Standard
 Time. Revision displays committed notes, pending chapter matches and handwriting
-confirmation. Mistakes shows stored corrections, and Next lists due retests.
+confirmation. It also links source questions to syllabus topics and merges duplicate concepts while retaining their old names. Mistakes shows stored corrections, and Next lists due retests.
 Calendar counts down to the next verified paper. Exam dates come from entries
 confirmed by the guardian.
 

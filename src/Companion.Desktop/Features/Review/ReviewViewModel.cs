@@ -21,6 +21,9 @@ internal sealed partial class ReviewViewModel : ObservableObject
     [ObservableProperty] private ChapterRevision? revision;
     [ObservableProperty] private PendingNote? pendingNote;
     [ObservableProperty] private ConceptRevision? selectedConcept;
+    [ObservableProperty] private ConceptRevision? mergeSource;
+    [ObservableProperty] private ConceptQuestion? topicQuestion;
+    [ObservableProperty] private ChapterTopic? selectedTopic;
     [ObservableProperty] private StudySubject? setupSubject;
     [ObservableProperty] private StudySubject? examSubject;
     [ObservableProperty] private string chapterTitle = "";
@@ -99,6 +102,20 @@ internal sealed partial class ReviewViewModel : ObservableObject
         SaveAndRefreshAsync(ReviewOperations.SaveExam, ExamVerified && ExamSubject is { } subject
             ? new SaveExamInput(Guid.NewGuid(), subject.Id, ExamName, ReportAt, ReadAt, WriteAt, EndAt, ExamSource) : null,
             "Select a subject and confirm that the listed times match the official source.", token);
+
+    [RelayCommand]
+    private Task MergeConceptsAsync(CancellationToken token) =>
+        SaveAndRefreshAsync(ReviewOperations.MergeConcepts,
+            MergeSource is { } source && SelectedConcept is { } target
+                ? new MergeConceptsInput(Guid.NewGuid(), source.Id, target.Id) : null,
+            "Select the concept to merge and the concept to keep.", token);
+
+    [RelayCommand]
+    private Task LinkTopicAsync(CancellationToken token) =>
+        SaveAndRefreshAsync(ReviewOperations.LinkTopic,
+            SelectedConcept is { } concept && TopicQuestion is { } question && SelectedTopic is { } topic
+                ? new TopicLinkInput(Guid.NewGuid(), concept.Id, question.Id, topic.Id) : null,
+            "Select a concept, its source question and a syllabus topic.", token);
 
     private async Task SaveAndRefreshAsync(string operation, object? input, string missing, CancellationToken token)
     {

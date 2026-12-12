@@ -26,7 +26,7 @@ public sealed partial class StudyDatabase
                 or StudyOperations.UpdateProgress or StudyOperations.SetSessionState or RevisionOperations.ChapterRevision
                 or RevisionOperations.RecordAttempt or RevisionOperations.SaveConcept or RevisionOperations.ScheduleRetest
                 or ReviewOperations.Overview or ReviewOperations.SaveChapter or ReviewOperations.ResolveNote or ReviewOperations.ConfirmNotebook
-                or ReviewOperations.SaveExam)
+                or ReviewOperations.SaveExam or ReviewOperations.MergeConcepts or ReviewOperations.LinkTopic)
             {
                 using var c = Open();
                 Require(OptionalScalar(c, null, """
@@ -50,6 +50,8 @@ public sealed partial class StudyDatabase
                 ReviewOperations.SaveChapter => SaveChapter(Decode<SaveChapterInput>(payload)),
                 ReviewOperations.ResolveNote => ResolveNote(Decode<ResolveNoteInput>(payload)),
                 ReviewOperations.ConfirmNotebook => ConfirmNotebook(Decode<ConfirmNotebookInput>(payload)),
+                ReviewOperations.MergeConcepts => MergeConcepts(Decode<MergeConceptsInput>(payload)),
+                ReviewOperations.LinkTopic => LinkTopic(Decode<TopicLinkInput>(payload)),
                 ReviewOperations.SaveExam => SaveExam(Decode<SaveExamInput>(payload)),
                 LocalBrokerClient.InactivityOperation => PauseForInactivity(),
                 MockOperations.Overview => ReadMockOverview(),

@@ -97,7 +97,7 @@ public sealed partial class StudyDatabase
         var key = ("$key", (object)NoteKey(title));
         long conceptId = (long)RunScalar(c, tx, """
             INSERT INTO concept(chapter_id,title_key,title,note_text) VALUES($chapter,$key,$title,$note)
-            ON CONFLICT(chapter_id,title_key) DO UPDATE SET title_key=excluded.title_key RETURNING id;
+            ON CONFLICT(chapter_id,title_key) DO UPDATE SET title_key=excluded.title_key RETURNING COALESCE(merged_into_id,id);
             """, ("$chapter", chapter), key, ("$title", title), ("$note", note));
         Run(c, tx, "INSERT INTO concept_source VALUES($concept,$question) ON CONFLICT DO NOTHING;",
             ("$concept", conceptId), ("$question", question));

@@ -37,6 +37,11 @@
                                                     <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
+                                            <ItemsControl ItemsSource="{Binding Aliases}" Margin="0,4,0,0">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate><TextBlock Text="{Binding StringFormat='Also called {0}'}" TextWrapping="Wrap" /></DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
                                             <TextBlock Text="{Binding LastIndependentResult.Outcome, StringFormat='Last independent outcome {0}'}" />
                                             <TextBlock Text="{Binding NextRetestAt, Converter={StaticResource IndiaTime}, StringFormat='Retest {0}'}" />
                                         </StackPanel>
@@ -65,6 +70,35 @@
                                   AutomationProperties.Name="Pending note" Margin="0,8,0,8" />
                         <TextBlock Text="{Binding PendingNote.NoteText}" TextWrapping="Wrap" />
                         <Button Content="Assign to selected _chapter" Command="{Binding ResolveNoteCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource ReadingCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Connect a source question to the syllabus" FontSize="18" FontWeight="SemiBold" />
+                        <Label Content="_Concept" />
+                        <ComboBox ItemsSource="{Binding Revision.Concepts}" SelectedItem="{Binding SelectedConcept}"
+                                  DisplayMemberPath="Title" AutomationProperties.Name="Concept for syllabus linkage" />
+                        <Label Content="Source _question" />
+                        <ComboBox ItemsSource="{Binding SelectedConcept.Sources}" SelectedItem="{Binding TopicQuestion}"
+                                  DisplayMemberPath="Label" AutomationProperties.Name="Source question" />
+                        <Label Content="Syllabus _topic" />
+                        <ComboBox ItemsSource="{Binding Revision.Topics}" SelectedItem="{Binding SelectedTopic}"
+                                  DisplayMemberPath="Title" AutomationProperties.Name="Syllabus topic" />
+                        <Button Content="_Link question" Command="{Binding LinkTopicCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource ReadingCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Merge duplicate concepts" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="The kept concept retains its note and gains the other concept’s sources and variations."
+                                   Style="{StaticResource BodyCopy}" Margin="0,5,0,0" />
+                        <Label Content="Concept to _keep" />
+                        <ComboBox ItemsSource="{Binding Revision.Concepts}" SelectedItem="{Binding SelectedConcept}"
+                                  DisplayMemberPath="Title" AutomationProperties.Name="Concept to keep" />
+                        <Label Content="Concept to _merge" />
+                        <ComboBox ItemsSource="{Binding Revision.Concepts}" SelectedItem="{Binding MergeSource}"
+                                  DisplayMemberPath="Title" AutomationProperties.Name="Concept to merge" />
+                        <Button Content="Merge _concepts" Command="{Binding MergeConceptsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                     </StackPanel>
                 </Border>
             </StackPanel>

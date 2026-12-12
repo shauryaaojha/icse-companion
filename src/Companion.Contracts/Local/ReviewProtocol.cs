@@ -8,6 +8,8 @@ public static class ReviewOperations
     public const string SaveChapter = "save_chapter";
     public const string ResolveNote = "resolve_pending_note";
     public const string ConfirmNotebook = "confirm_notebook";
+    public const string MergeConcepts = "merge_concepts";
+    public const string LinkTopic = "link_topic";
     public const string SaveExam = "save_calendar_exam";
 }
 
@@ -25,3 +27,6 @@ public sealed record SaveExamInput(Guid RequestId, string SubjectId, string Name
     string Write, string End, string Source);
 public sealed record ExamEntry(string Subject, string Name, string? Report, string? Read, string Write, string End, string Source);
 public sealed record ReviewId(string Id);
+
+public sealed record MergeConceptsInput(Guid RequestId, string SourceId, string TargetId);
+public sealed record TopicLinkInput(Guid RequestId, string ConceptId, string QuestionId, string TopicId);
