@@ -34,6 +34,7 @@ public sealed record LocalResponse(Guid CorrelationId, StudySnapshot? Snapshot, 
 public sealed class LocalBrokerClient
 {
     public const string SnapshotOperation = "get_dashboard_snapshot";
+    public const string InactivityOperation = "pause_for_inactivity";
     public const string ImportOperation = "import_registration";
 
     public Task<LocalResponse> GetSnapshotAsync(RegistrationImport? registration, CancellationToken cancellationToken) =>

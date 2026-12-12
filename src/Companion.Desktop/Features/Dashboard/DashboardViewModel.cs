@@ -111,6 +111,21 @@ internal sealed partial class DashboardViewModel(OnboardingDraftStore store) : O
         }
     }
 
+    public async Task PauseForInactivityAsync()
+    {
+        clock.Stop();
+        UpdateClock();
+        try
+        {
+            await client.SendStudyAsync(LocalBrokerClient.InactivityOperation, new { }, CancellationToken.None);
+        }
+        catch (Exception exception) when (IsLocalFailure(exception))
+        {
+            SetDisconnected("The local profile did not confirm the automatic pause.");
+        }
+        await RefreshAsync();
+    }
+
     public void UpdateClock()
     {
         TimeSpan elapsed = elapsedAtSync + clock.Elapsed;

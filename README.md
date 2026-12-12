@@ -42,3 +42,15 @@ The ZIP includes the framework-dependent Windows adapter and tutor workflow. It
 requires a .NET 10 runtime and a running Home broker. The local stdio workflow
 has been tested with a protocol client. Installation and write tests in the real
 ChatGPT Desktop account remain an eligibility gate.
+## Review, calendar and printed mocks
+
+Use Library to add registered chapters and verified exam times in India Standard
+Time. Revision displays committed notes, pending chapter matches and handwriting
+confirmation. Mistakes shows stored corrections, and Next lists due retests.
+Calendar counts down to the next verified paper. Exam dates come from entries
+confirmed by the guardian.
+
+In Mocks, the guardian can configure a passphrase, reserve a printed paper,
+record a score after submission and create a verified SQLite backup. Mock timers
+continue across restart, and Companion study actions are gated while a mock is
+open. Keep the actual paper and answer key with the guardian until needed.

@@ -3,6 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:onboarding="clr-namespace:Companion.Desktop.Features.Onboarding"
         xmlns:now="clr-namespace:Companion.Desktop.Features.Now"
+        xmlns:review="clr-namespace:Companion.Desktop.Features.Review"
+        xmlns:mocks="clr-namespace:Companion.Desktop.Features.Mocks"
         Title="ICSE Companion" Width="1056" Height="740" MinWidth="600" MinHeight="460"
         FontFamily="Segoe UI Variable, Segoe UI" FontSize="14"
         WindowStartupLocation="CenterScreen">
@@ -18,7 +20,7 @@
                 <StackPanel>
                     <TextBlock Text="ICSE Companion" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,26" />
                     <ListBox AutomationProperties.Name="Navigation" ItemsSource="{Binding Pages}"
-                             SelectedItem="{Binding Page}" Background="Transparent" BorderThickness="0" />
+                             SelectedItem="{Binding Page}" IsEnabled="{Binding NavigationEnabled}" Background="Transparent" BorderThickness="0" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -37,14 +39,45 @@
                             <TextBlock Text="{Binding Dashboard.ProgressSummary}" Style="{StaticResource BodyCopy}" Margin="0,10,0,0" />
                             <TextBlock Text="Registered subjects" FontWeight="SemiBold" Margin="0,20,0,3" />
                             <TextBlock Text="{Binding Dashboard.RegisteredSubjects}" Style="{StaticResource BodyCopy}" />
+                            <ItemsControl ItemsSource="{Binding Review.Overview.Papers}" Margin="0,12,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,8,0,6">
+                                            <TextBlock Text="{Binding Paper}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Subject}" />
+                                            <TextBlock TextWrapping="Wrap">
+                                                <Run Text="{Binding Completed, Mode=OneWay}" /><Run Text="/" />
+                                                <Run Text="{Binding Questions, Mode=OneWay}" /><Run Text=" completed · " />
+                                                <Run Text="{Binding GuidedAttempts, Mode=OneWay}" /><Run Text=" guided · " />
+                                                <Run Text="{Binding IndependentAttempts, Mode=OneWay}" /><Run Text=" independent · " />
+                                                <Run Text="{Binding IndexingStatus, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource ReadingCard}" Visibility="{Binding ShowNext, Converter={StaticResource VisibleWhenTrue}}">
                         <StackPanel>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Text="Next study action" />
                             <TextBlock Text="{Binding Dashboard.NextSuggestion}" Style="{StaticResource BodyCopy}" Margin="0,10,0,0" />
+                            <ItemsControl ItemsSource="{Binding Review.DueRetests}" Margin="0,12,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,8,0,5">
+                                            <TextBlock Text="{Binding Reference}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Due, StringFormat='Retest due {0} IST'}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
+                    <review:ReviewView Visibility="{Binding ShowReview, Converter={StaticResource VisibleWhenTrue}}" />
+                    <review:StudySetupView DataContext="{Binding Review}"
+                        Visibility="{Binding DataContext.ShowLibrary, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource VisibleWhenTrue}}" />
+                    <mocks:MocksView Visibility="{Binding ShowMocks, Converter={StaticResource VisibleWhenTrue}}" />
                     <TextBlock Text="{Binding Dashboard.Status}" Margin="0,14,0,0" TextWrapping="Wrap"
                                AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>

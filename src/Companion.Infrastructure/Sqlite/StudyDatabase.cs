@@ -9,8 +9,8 @@ public sealed record StudyReadModel(long Revision, string[] Subjects, int PaperC
 
 public sealed partial class StudyDatabase
 {
-    private const int CurrentVersion = 4;
-    private static readonly string[] Migrations = ["001-foundation.sql", "002-study.sql", "003-tutoring.sql", "004-revision.sql"];
+    private const int CurrentVersion = 6;
+    private static readonly string[] Migrations = ["001-foundation.sql", "002-study.sql", "003-tutoring.sql", "004-revision.sql", "005-mock.sql", "006-timing.sql"];
     private readonly string connectionString;
     private readonly string databasePath;
 
@@ -40,15 +40,7 @@ public sealed partial class StudyDatabase
         {
             string backupPath = Path.Combine(Path.GetDirectoryName(databasePath)!,
                 $"companion-before-v{CurrentVersion}-{Guid.NewGuid():N}.db");
-            using var backup = new SqliteConnection(new SqliteConnectionStringBuilder
-            {
-                DataSource = backupPath,
-                Pooling = false
-            }.ToString());
-            backup.Open();
-            connection.BackupDatabase(backup);
-            if ((string)RunScalar(backup, null, "PRAGMA quick_check;") != "ok")
-                throw new InvalidOperationException("The database backup failed validation.");
+            SaveDatabaseCopy(connection, backupPath);
         }
 
         using var transaction = connection.BeginTransaction();

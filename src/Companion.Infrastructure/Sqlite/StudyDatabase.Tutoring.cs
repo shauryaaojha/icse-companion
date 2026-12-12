@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Companion.Contracts.Diagnostics;
+using Companion.Contracts.Local;
 using Companion.Contracts.Study;
 using Microsoft.Data.Sqlite;
 
@@ -21,6 +22,19 @@ public sealed partial class StudyDatabase
     {
         try
         {
+            if (operation is StudyOperations.Context or StudyOperations.RegisterPaper or StudyOperations.StartSession
+                or StudyOperations.UpdateProgress or StudyOperations.SetSessionState or RevisionOperations.ChapterRevision
+                or RevisionOperations.RecordAttempt or RevisionOperations.SaveConcept or RevisionOperations.ScheduleRetest
+                or ReviewOperations.Overview or ReviewOperations.SaveChapter or ReviewOperations.ResolveNote or ReviewOperations.ConfirmNotebook
+                or ReviewOperations.SaveExam)
+            {
+                using var c = Open();
+                Require(OptionalScalar(c, null, """
+                    SELECT 1 FROM mock_run WHERE student_id=1 AND submitted_at IS NULL AND writing_deadline>$now;
+                    """, ("$now", DateTimeOffset.UtcNow.ToString("O"))) is null,
+                    "FORBIDDEN", "Study and revision tools are locked inside Companion while a timed mock is running.");
+            }
+
             return operation switch
             {
                 StudyOperations.Context => ReadStudyContext(Decode<StudyContextInput>(payload)),
@@ -32,6 +46,19 @@ public sealed partial class StudyDatabase
                 RevisionOperations.SaveConcept => SaveConcept(Decode<ConceptInput>(payload)),
                 RevisionOperations.RecordAttempt => RecordAttempt(Decode<AttemptInput>(payload)),
                 RevisionOperations.ScheduleRetest => ScheduleRetest(Decode<RetestInput>(payload)),
+                ReviewOperations.Overview => ReviewDashboard(),
+                ReviewOperations.SaveChapter => SaveChapter(Decode<SaveChapterInput>(payload)),
+                ReviewOperations.ResolveNote => ResolveNote(Decode<ResolveNoteInput>(payload)),
+                ReviewOperations.ConfirmNotebook => ConfirmNotebook(Decode<ConfirmNotebookInput>(payload)),
+                ReviewOperations.SaveExam => SaveExam(Decode<SaveExamInput>(payload)),
+                LocalBrokerClient.InactivityOperation => PauseForInactivity(),
+                MockOperations.Overview => ReadMockOverview(),
+                MockOperations.ConfigureGuardian => ConfigureGuardian(Decode<GuardianSetup>(payload)),
+                MockOperations.Reserve => ReserveMock(Decode<MockReservation>(payload)),
+                MockOperations.Start => StartMock(Decode<MockStart>(payload)),
+                MockOperations.Submit => SubmitMock(Decode<MockSubmit>(payload)),
+                MockOperations.Backup => BackupStudy(Decode<GuardianBackup>(payload)),
+                MockOperations.Score => GradeMock(Decode<MockMark>(payload)),
                 _ => throw new StudyException("INVALID_INPUT", "Unknown study operation.")
             };
         }
@@ -156,7 +183,7 @@ public sealed partial class StudyDatabase
     private static long Revision(SqliteConnection connection, SqliteTransaction tx) =>
         (long)RunScalar(connection, tx, "SELECT revision FROM app_revision WHERE id=1;");
 
-    private static object? OptionalScalar(SqliteConnection c, SqliteTransaction tx, string sql,
+    private static object? OptionalScalar(SqliteConnection c, SqliteTransaction? tx, string sql,
         params (string Name, object Value)[] parameters)
     {
         using var cmd = Command(c, tx, sql, parameters);

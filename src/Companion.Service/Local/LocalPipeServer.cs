@@ -16,6 +16,7 @@ internal sealed class LocalPipeServer
             Path.Combine(profile, "broker.lock"), FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
         var database = new StudyDatabase(profile);
         database.Initialize();
+        database.MaintainPractice(recover: true);
 
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -23,7 +24,8 @@ internal sealed class LocalPipeServer
                 PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
             try
             {
-                await pipe.WaitForConnectionAsync(cancellationToken);
+                await WaitForConnectionAsync(pipe, database, cancellationToken);
+                database.MaintainPractice();
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 deadline.CancelAfter(TimeSpan.FromSeconds(3));
                 LocalRequest request = await JsonPipeFrames.ReadAsync<LocalRequest>(pipe, deadline.Token);
@@ -33,6 +35,23 @@ internal sealed class LocalPipeServer
             catch (Exception exception) when (exception is IOException or InvalidDataException or JsonException or OperationCanceledException)
             {
                 // A closed or malformed connection leaves the broker ready for another client.
+            }
+        }
+    }
+
+    private static async Task WaitForConnectionAsync(NamedPipeServerStream pipe, StudyDatabase database, CancellationToken token)
+    {
+        Task connection = pipe.WaitForConnectionAsync(token);
+        while (true)
+        {
+            try
+            {
+                await connection.WaitAsync(TimeSpan.FromSeconds(5), token);
+                return;
+            }
+            catch (TimeoutException)
+            {
+                database.MaintainPractice();
             }
         }
     }
@@ -68,9 +87,9 @@ internal sealed class LocalPipeServer
         {
             return new(request.CorrelationId, null, exception.Message);
         }
-        catch (Microsoft.Data.Sqlite.SqliteException)
+        catch (Exception exception) when (exception is Microsoft.Data.Sqlite.SqliteException or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            return new(request.CorrelationId, null, "The study database is unavailable.");
+            return new(request.CorrelationId, null, "The study database could not complete the operation.");
         }
     }
 }

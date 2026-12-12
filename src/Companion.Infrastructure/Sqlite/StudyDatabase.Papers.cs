@@ -37,6 +37,10 @@ public sealed partial class StudyDatabase
         {
             Require(publisher is not null && edition is not null && label is not null, "AMBIGUOUS",
                 "Confirm publisher, edition and set label, or choose an existing paper ID.");
+            Require(OptionalScalar(c, tx, """
+                SELECT 1 FROM mock_reservation WHERE subject_id=$subject AND label=$label COLLATE NOCASE;
+                """, ("$subject", subject), ("$label", label!)) is null, "FORBIDDEN",
+                "The registered label belongs to a paper reserved for a mock.");
             string key = JsonSerializer.Serialize(new[] { publisher, edition, label }.Select(value => value!.ToUpperInvariant()));
             paper = (long?)OptionalScalar(c, tx, """
                 SELECT id FROM paper WHERE subject_id=$subject AND canonical_key=$key AND purpose='practice';

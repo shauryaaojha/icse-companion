@@ -9,6 +9,7 @@ public sealed partial class StudyDatabase
     private StudyReply Start(StartSessionInput input) =>
         Write(StudyOperations.StartSession, input.RequestId, input, (c, tx) =>
         {
+            EnsurePracticeAllowed(c, tx);
             long paper = ParseId(input.PaperId, "paperId");
             Require(OptionalScalar(c, tx, """
                 SELECT 1 FROM paper p JOIN enrollment e ON e.subject_id=p.subject_id
@@ -71,9 +72,12 @@ public sealed partial class StudyDatabase
             };
             Require(allowed, "INVALID_INPUT", "Invalid study session transition.");
             if (input.TargetState == "active")
+            {
+                EnsurePracticeAllowed(c, tx);
                 Require(OptionalScalar(c, tx, """
                     SELECT 1 FROM session WHERE student_id=1 AND id<>$id AND state IN ('active','on_break');
                     """, ("$id", sessionId)) is null, "STALE_STATE", "Another session is open. Select this paper to switch.");
+            }
 
             ChangeState(c, tx, sessionId, input.TargetState, DateTimeOffset.UtcNow);
             return LookupSession(c, tx, sessionId);
@@ -115,6 +119,12 @@ public sealed partial class StudyDatabase
             return new SavedProgress(input.QuestionId, session.SessionVersion + 1, checked((int)nextVersion));
         });
 
+    private static void EnsurePracticeAllowed(SqliteConnection c, SqliteTransaction tx)
+    {
+        ExpireMock(c, tx, DateTimeOffset.UtcNow);
+        Require(!HasOpenMock(c, tx), "FORBIDDEN", "Finish the timed mock before starting a practice session.");
+    }
+
     private static void ChangeState(SqliteConnection c, SqliteTransaction tx, long id, string state, DateTimeOffset now)
     {
         if (OptionalScalar(c, tx, """
@@ -135,6 +145,6 @@ public sealed partial class StudyDatabase
     }
 
     private static void OpenInterval(SqliteConnection c, SqliteTransaction tx, long id, string kind, DateTimeOffset now) =>
-        Run(c, tx, "INSERT INTO session_interval(session_id,kind,started_at) VALUES($id,$kind,$now);",
+        Run(c, tx, "INSERT INTO session_interval(session_id,kind,started_at,last_observed_at) VALUES($id,$kind,$now,$now);",
             ("$id", id), ("$kind", kind), ("$now", now.ToString("O")));
 }
