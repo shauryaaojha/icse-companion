@@ -26,3 +26,10 @@ Run domain tests for state transitions and ranking, integration tests against re
 5. Backup from Guardian, stop/restart service, restore into staging, compare integrity/hash and exercise offline rollback. Keep a recoverable prior build and matching schema backup. In a failed migration preserve original files and refuse normal writes until recovery.
 
 Guardian runbook covers connection diagnostics, local backup and restore. Verify Home behavior and the unseen-mock workflow before real rollout.
+
+## Windows Home release evidence
+
+- Windows x64 per-user setup passed a clean 0.7.0 installation, automatic broker startup, upgrade to 0.7.1, recovery window startup and uninstall. The isolated user profile survived upgrade and uninstall.
+- Offline restore rejected an invalid file, a wrong guardian passphrase and a concurrent broker. A schema 7 backup restored into schema 8 with the prior database retained. An interrupted onboarding-draft replacement recovered on broker restart.
+- The bundled stdio adapter passed the synthetic study workflow using the same local SQLite contract. Live ChatGPT Desktop installation and write verification, real student setup, and publisher signing are pending.
+- Use the [installation and recovery guide](installation.md) for the current commands and guardian recovery workflow.

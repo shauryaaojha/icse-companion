@@ -25,7 +25,7 @@ try {
 
     Push-Location $root
     try {
-        & dotnet publish 'src/Companion.Mcp/Companion.Mcp.csproj' --configuration Release --no-self-contained --output $server
+        & dotnet publish 'src/Companion.Mcp/Companion.Mcp.csproj' --configuration Release --runtime win-x64 --self-contained --output $server -p:RestoreLockedMode=true
         if ($LASTEXITCODE -ne 0) { throw 'Companion.Mcp publish failed.' }
     } finally {
         Pop-Location

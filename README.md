@@ -2,6 +2,10 @@
 
 Windows 11 Home desktop study companion. See the [build documentation](docs/README.md), [Windows Home architecture decision](docs/windows-home.md) and [phase plan](docs/build-phases.md).
 
+## Install on Windows Home
+
+Use the self-contained Windows x64 installer in the release artifacts. See [install and recovery](docs/installation.md) for the Start menu workflow, upgrade and backup restore.
+
 ## Run locally
 
 Use the SDK in [global.json](global.json). If the SDK is installed per-user at the path used on this laptop, add it to PATH in the current PowerShell session.
@@ -38,8 +42,8 @@ as the broker. The study preview exposes all nine local tools for context, paper
 chapter notes, attempts and retests. Reuse request IDs after uncertain
 writes and read current context before reissuing a stale command.
 Build the Desktop plugin archive with `./packaging/Build-DesktopPlugin.ps1`.
-The ZIP includes the framework-dependent Windows adapter and tutor workflow. It
-requires a .NET 10 runtime and a running Home broker. The local stdio workflow
+The ZIP includes the self-contained Windows x64 adapter and tutor workflow. It
+connects to the running Home broker. The local stdio workflow
 has been tested with a protocol client. Installation and write tests in the real
 ChatGPT Desktop account remain an eligibility gate.
 ## Review, calendar and printed mocks

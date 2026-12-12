@@ -12,10 +12,10 @@ internal sealed class LocalPipeServer
     {
         string profile = LocalProfile.DirectoryPath;
         Directory.CreateDirectory(profile);
-        using var profileLock = new FileStream(
-            Path.Combine(profile, "broker.lock"), FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+        using var profileLock = LocalShutdown.OpenProfileLock();
         var database = new StudyDatabase(profile);
         database.Initialize();
+        database.FinishPendingRestore();
         database.MaintainPractice(recover: true);
 
         while (!cancellationToken.IsCancellationRequested)
@@ -29,6 +29,12 @@ internal sealed class LocalPipeServer
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 deadline.CancelAfter(TimeSpan.FromSeconds(3));
                 LocalRequest request = await JsonPipeFrames.ReadAsync<LocalRequest>(pipe, deadline.Token);
+                if (request is { Version: 1, Operation: LocalBrokerClient.ShutdownOperation, Registration: null, Payload: null }
+                    && request.CorrelationId != Guid.Empty)
+                {
+                    await JsonPipeFrames.WriteAsync(pipe, new LocalResponse(request.CorrelationId, null, null), deadline.Token);
+                    return;
+                }
                 LocalResponse response = Handle(database, request);
                 await JsonPipeFrames.WriteAsync(pipe, response, deadline.Token);
             }

@@ -40,7 +40,7 @@
       "companion.application": {
         "type": "Project",
         "dependencies": {
-          "Companion.Domain": "[1.0.0, )"
+          "Companion.Domain": "[0.7.0, )"
         }
       },
       "companion.contracts": {
@@ -52,8 +52,8 @@
       "companion.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Companion.Application": "[1.0.0, )",
-          "Companion.Contracts": "[1.0.0, )",
+          "Companion.Application": "[0.7.0, )",
+          "Companion.Contracts": "[0.7.0, )",
           "Microsoft.Data.Sqlite": "[10.0.16, )"
         }
       },
@@ -67,6 +67,13 @@
           "SQLitePCLRaw.bundle_e_sqlite3": "2.1.14",
           "SQLitePCLRaw.core": "2.1.14"
         }
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "SQLitePCLRaw.lib.e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
       }
     }
   }

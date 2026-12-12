@@ -177,9 +177,9 @@ public sealed partial class StudyDatabase
         return (row.GetInt32(0), row.GetInt32(1));
     }
 
-    private static string[] Strings(SqliteConnection c, SqliteTransaction tx, string sql, (string, object) parameter)
+    private static string[] Strings(SqliteConnection c, SqliteTransaction? tx, string sql, params (string, object)[] parameters)
     {
-        using var cmd = Command(c, tx, sql, parameter);
+        using var cmd = Command(c, tx, sql, parameters);
         using var rows = cmd.ExecuteReader();
         var values = new List<string>();
         while (rows.Read())

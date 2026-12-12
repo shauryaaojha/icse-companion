@@ -9,8 +9,8 @@ public sealed record StudyReadModel(long Revision, string[] Subjects, int PaperC
 
 public sealed partial class StudyDatabase
 {
-    private const int CurrentVersion = 7;
-    private static readonly string[] Migrations = ["001-foundation.sql", "002-study.sql", "003-tutoring.sql", "004-revision.sql", "005-mock.sql", "006-timing.sql", "007-concept-merge.sql"];
+    private const int CurrentVersion = 8;
+    private static readonly string[] Migrations = ["001-foundation.sql", "002-study.sql", "003-tutoring.sql", "004-revision.sql", "005-mock.sql", "006-timing.sql", "007-concept-merge.sql", "008-recovery.sql"];
     private readonly string connectionString;
     private readonly string databasePath;
 
@@ -26,7 +26,7 @@ public sealed partial class StudyDatabase
         }.ToString();
     }
 
-    public void Initialize()
+    public void Initialize(bool backupExisting = true)
     {
         bool existed = File.Exists(databasePath);
         using var connection = Open();
@@ -36,7 +36,7 @@ public sealed partial class StudyDatabase
         if (version == CurrentVersion)
             return;
 
-        if (existed)
+        if (existed && backupExisting)
         {
             string backupPath = Path.Combine(Path.GetDirectoryName(databasePath)!,
                 $"companion-before-v{CurrentVersion}-{Guid.NewGuid():N}.db");
