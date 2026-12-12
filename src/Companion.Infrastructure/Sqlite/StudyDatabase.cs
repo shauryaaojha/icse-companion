@@ -1,10 +1,11 @@
 using Companion.Application.Registration;
+using Companion.Contracts.Study;
 using Microsoft.Data.Sqlite;
 
 namespace Companion.Infrastructure.Sqlite;
 
 public sealed record StudyReadModel(long Revision, string[] Subjects, int PaperCount, int QuestionCount,
-    int FinishedQuestions, string? ActivePaper, string? SessionState, string? Checkpoint);
+    int FinishedQuestions, string? ActivePaper, string? SessionState, string? Checkpoint, StudySession? Session);
 
 public sealed partial class StudyDatabase
 {
@@ -145,11 +146,15 @@ public sealed partial class StudyDatabase
             """);
 
         using var session = Command(connection, transaction, """
-            SELECT paper.set_label, session.state, question.question_key
+            SELECT paper.set_label, session.state, question.question_key, session.id, session.paper_id,
+                   session.version, session.checkpoint_question_id,
+                   COALESCE((SELECT SUM(i.elapsed_ms) FROM session_interval i WHERE i.session_id=session.id AND i.kind='active'),0),
+                   (SELECT i.started_at FROM session_interval i WHERE i.session_id=session.id AND i.ended_at IS NULL)
             FROM session
             JOIN paper ON paper.id = session.paper_id
             LEFT JOIN question ON question.id = session.checkpoint_question_id
             WHERE session.student_id = 1 AND session.state <> 'finished' AND paper.purpose = 'practice'
+                  AND EXISTS (SELECT 1 FROM enrollment WHERE student_id=1 AND subject_id=paper.subject_id AND is_active=1)
             ORDER BY CASE session.state WHEN 'active' THEN 0 WHEN 'on_break' THEN 0 ELSE 1 END,
                      session.updated_at DESC, session.id DESC
             LIMIT 1;
@@ -157,8 +162,10 @@ public sealed partial class StudyDatabase
         using var row = session.ExecuteReader();
         return row.Read()
             ? new(revision, [.. subjects], papers, questions, finished,
-                row.GetString(0), row.GetString(1), row.IsDBNull(2) ? null : row.GetString(2))
-            : new(revision, [.. subjects], papers, questions, finished, null, null, null);
+                row.GetString(0), row.GetString(1), Text(row, 2),
+                new StudySession(Id(row, 3), Id(row, 4), row.GetString(0), row.GetString(1), row.GetInt32(5),
+                    row.IsDBNull(6) ? null : Id(row, 6), row.GetInt64(7), Text(row, 8)))
+            : new(revision, [.. subjects], papers, questions, finished, null, null, null, null);
     }
 
     private SqliteConnection Open()

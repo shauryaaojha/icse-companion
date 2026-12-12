@@ -62,7 +62,7 @@ internal sealed class LocalPipeServer
             StudyReadModel snapshot = database.ReadSnapshot();
             return new(request.CorrelationId, new StudySnapshot(snapshot.Revision, snapshot.Subjects,
                 snapshot.PaperCount, snapshot.QuestionCount, snapshot.FinishedQuestions, snapshot.ActivePaper,
-                snapshot.SessionState, snapshot.Checkpoint), null);
+                snapshot.SessionState, snapshot.Checkpoint, snapshot.Session), null);
         }
         catch (ArgumentException exception)
         {

@@ -13,13 +13,20 @@ public partial class MainWindow : Window
 
         var shell = new ShellViewModel(new OnboardingDraftStore(LocalProfile.DirectoryPath));
         DataContext = shell;
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
-        timer.Tick += async (_, _) => await shell.Dashboard.RefreshAsync();
+        var refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        var clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        refreshTimer.Tick += async (_, _) => await shell.Dashboard.RefreshAsync();
+        clockTimer.Tick += (_, _) => shell.Dashboard.UpdateClock();
         Loaded += async (_, _) =>
         {
-            timer.Start();
+            refreshTimer.Start();
+            clockTimer.Start();
             await shell.Dashboard.RefreshAsync();
         };
-        Closed += (_, _) => timer.Stop();
+        Closed += (_, _) =>
+        {
+            refreshTimer.Stop();
+            clockTimer.Stop();
+        };
     }
 }

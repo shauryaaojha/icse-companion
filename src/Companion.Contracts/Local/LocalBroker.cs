@@ -27,7 +27,7 @@ public static class LocalProfile
 public sealed record RegistrationImport(Guid DraftId, long Sequence, string Subjects, string Language, string Electives);
 public sealed record LocalRequest(int Version, Guid CorrelationId, string Operation, RegistrationImport? Registration, JsonElement? Payload = null);
 public sealed record StudySnapshot(long Revision, string[] Subjects, int PaperCount, int QuestionCount,
-    int FinishedQuestions, string? ActivePaper, string? SessionState, string? Checkpoint);
+    int FinishedQuestions, string? ActivePaper, string? SessionState, string? Checkpoint, StudySession? Session = null);
 
 public sealed record LocalResponse(Guid CorrelationId, StudySnapshot? Snapshot, string? Error, StudyReply? Study = null);
 

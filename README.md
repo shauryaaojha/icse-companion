@@ -23,7 +23,7 @@ dotnet run --project src/Companion.Service --no-build -- --local
 dotnet run --project src/Companion.Desktop --no-build
 ```
 
-Complete Setup to import registered subjects into SQLite. The Now, Progress and Next screens refresh the local snapshot automatically. The default profile is `%LOCALAPPDATA%\ICSECompanion\Development`. Set `ICSE_COMPANION_DEV_PROFILE` to the same absolute scratch directory in both terminals to isolate test data. Close the app and stop the broker with Ctrl+C before switching profiles.
+Complete Setup to import registered subjects into SQLite. The Now, Progress and Next screens refresh the local snapshot automatically. Once a paper session has started, Now shows active or break time and offers Break, Pause, Resume and Finish. The default profile is `%LOCALAPPDATA%\ICSECompanion\Development`. Set `ICSE_COMPANION_DEV_PROFILE` to the same absolute scratch directory in both terminals to isolate test data. Close the app and stop the broker with Ctrl+C before switching profiles.
 
 ## MCP fixture
 
