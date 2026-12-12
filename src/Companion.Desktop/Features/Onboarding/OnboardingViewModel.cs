@@ -39,7 +39,8 @@ internal sealed partial class OnboardingViewModel : ObservableObject
     public bool IsNotebookStep => Step == SetupStep.Notebooks;
     public bool IsConnectionStep => Step == SetupStep.Connection;
     public bool CanGoBack => !IsRegistrationStep;
-    public string ContinueLabel => IsConnectionStep ? "_Finish local setup" : "_Continue";
+    public string ContinueLabel => IsConnectionStep ? "Finish local setup" : "Continue";
+    public int StepNumber => (int)Step + 1;
     public string StepLabel => Step switch
     {
         SetupStep.Registration => "1 of 3 · Registration",
@@ -68,7 +69,7 @@ internal sealed partial class OnboardingViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRegistrationStep), nameof(IsNotebookStep), nameof(IsConnectionStep))]
-    [NotifyPropertyChangedFor(nameof(CanGoBack), nameof(ContinueLabel), nameof(StepLabel))]
+    [NotifyPropertyChangedFor(nameof(CanGoBack), nameof(ContinueLabel), nameof(StepLabel), nameof(StepNumber))]
     private SetupStep step;
 
     [RelayCommand]

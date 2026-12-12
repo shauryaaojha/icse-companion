@@ -1,7 +1,7 @@
 <Window x:Class="Companion.Desktop.Features.Recovery.RecoveryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Recover ICSE Companion" Width="652" MinHeight="430" SizeToContent="Height"
+        Title="Recover ICSE Companion" Icon="{StaticResource CompanionIcon}" Width="652" MinHeight="430" SizeToContent="Height"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable, Segoe UI"
         FontSize="14">
     <ScrollViewer VerticalScrollBarVisibility="Auto">

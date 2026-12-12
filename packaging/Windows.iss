@@ -5,7 +5,7 @@
   #error StagingDir must point to the published application files
 #endif
 #ifndef BuildVersion
-  #define BuildVersion "0.7.1"
+  #define BuildVersion "0.7.2"
 #endif
 
 [Setup]
