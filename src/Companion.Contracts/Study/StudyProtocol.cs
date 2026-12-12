@@ -11,7 +11,7 @@ public static class StudyOperations
     public const string SetSessionState = "set_session_state";
 }
 
-public sealed record StudyContextInput(string? SubjectId = null, string? AfterQuestionId = null);
+public sealed record StudyContextInput(string? SubjectId = null, string? AfterQuestionId = null, string? ChapterId = null);
 public sealed record QuestionReference(string Key, string? ParentKey = null, string? SourceLocator = null,
     int? MarksPossible = null, bool Compulsory = false);
 public sealed record PageIssue(int Page, string Reason);
@@ -30,7 +30,7 @@ public sealed record StudyQuestion(string Id, string Key, string? SourceLocator,
     string? Stage, int? ProgressVersion, string? Feedback, string? Correction);
 public sealed record StudyPaper(string Id, string SubjectId, string SetLabel, string IndexingStatus);
 public sealed record StudyContext(StudySubject[] Subjects, StudySession? Session, StudyQuestion[] Questions,
-    string? NextCursor, StudyPaper[] Papers);
+    string? NextCursor, StudyPaper[] Papers, StudyChapter[] Chapters, StudyRetest[] Retests, ChapterRevision? Revision);
 public sealed record RegisteredPaper(string PaperId, string DedupOutcome, int IndexedCount, string IndexingStatus);
 public sealed record SavedProgress(string CheckpointQuestionId, int SessionVersion, int ProgressVersion);
 public sealed record StudyFailure(string Code, string Message);

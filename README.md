@@ -34,6 +34,11 @@ For MCP protocol diagnostics, run the broker with `--fixture` and point a local 
 
 With the Home broker running, launch the built Companion.Mcp executable using
 `--local` from a local stdio MCP client. Use the same profile and runtime settings
-as the broker. The study preview provides context, paper registration, session
-start/resume, session state and question progress. Reuse request IDs after uncertain
+as the broker. The study preview exposes all nine local tools for context, papers, sessions, progress,
+chapter notes, attempts and retests. Reuse request IDs after uncertain
 writes and read current context before reissuing a stale command.
+Build the Desktop plugin archive with `./packaging/Build-DesktopPlugin.ps1`.
+The ZIP includes the framework-dependent Windows adapter and tutor workflow. It
+requires a .NET 10 runtime and a running Home broker. The local stdio workflow
+has been tested with a protocol client. Installation and write tests in the real
+ChatGPT Desktop account remain an eligibility gate.

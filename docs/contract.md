@@ -31,3 +31,16 @@ Session transitions: active → on_break/paused/finished; on_break → active/pa
 IPC additionally exposes GetSnapshot, SubscribeUpdates, onboarding/configuration, mapping/handwriting, mock lifecycle, backup/restore and guardian overview operations. Enforce role checks per handler. SubscribeUpdates sends revision invalidations only; on cursor gap, restart with snapshot. No reserved mock answers or rubrics on study tools. Use INVALID_INPUT, FORBIDDEN, NOT_FOUND, AMBIGUOUS, STALE_STATE, REQUEST_CONFLICT, TEMPORARY_UNAVAILABLE and UPGRADE_REQUIRED with safe summaries and retryability. Map domain failures to MCP tool errors, and malformed protocol to protocol errors.
 
 Phase 2 implements a synthetic health/read/write diagnostic in a fixture build. Phase 4 publishes schemas for the nine production tools and validates them against the actual Desktop client before production packaging.
+
+## Implemented local tool behavior
+
+The study adapter launches with `--local` and advertises all nine tools with
+structured output schemas. A local successful write returns `revision` and
+`data`. Tool failures return the application error code and message. The active
+question page accepts `afterQuestionId`. Paper registration takes up to 100
+question references per call and uses confirmed publisher, edition and label
+or `chosenPaperId`. Use dotted question subparts such as `2.a`. Pass the current
+session version to `record_attempt` and set `modelAnswerSeen` explicitly.
+When a chapter is unknown, a concept save returns `pendingMappingId`.
+Canonical notes remain stable and the reply returns their exact saved text.
+Pending mapping resolution and syllabus setup belong to the dashboard phase.

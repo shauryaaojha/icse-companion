@@ -16,8 +16,8 @@ internal sealed class StudyTools
     [McpServerTool(Name = StudyOperations.Context, ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Get registered subjects, practice papers, the latest session, checkpoint and progress versions. Reserved mock content is excluded.")]
     public static Task<CommittedStudyResult<StudyContext>> ReadContextAsync(
-        CancellationToken cancellationToken, string? subjectId = null, string? afterQuestionId = null) =>
-        CallAsync<StudyContext>(StudyOperations.Context, new StudyContextInput(subjectId, afterQuestionId), cancellationToken);
+        CancellationToken cancellationToken, string? subjectId = null, string? afterQuestionId = null, string? chapterId = null) =>
+        CallAsync<StudyContext>(StudyOperations.Context, new StudyContextInput(subjectId, afterQuestionId, chapterId), cancellationToken);
 
     [McpServerTool(Name = StudyOperations.RegisterPaper, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Register confirmed practice paper metadata and question references. Reuse requestId and inputs after timeout. Use dotted subpart keys such as 2.a.")]
@@ -53,7 +53,7 @@ internal sealed class StudyTools
         CallAsync<StudySession>(StudyOperations.SetSessionState,
             new SetSessionStateInput(requestId, sessionId, expectedSessionVersion, targetState), cancellationToken);
 
-    private static async Task<CommittedStudyResult<T>> CallAsync<T>(
+    internal static async Task<CommittedStudyResult<T>> CallAsync<T>(
         string operation, object input, CancellationToken cancellationToken)
     {
         try

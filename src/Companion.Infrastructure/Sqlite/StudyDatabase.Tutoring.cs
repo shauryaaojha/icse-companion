@@ -28,6 +28,10 @@ public sealed partial class StudyDatabase
                 StudyOperations.StartSession => Start(Decode<StartSessionInput>(payload)),
                 StudyOperations.UpdateProgress => SaveProgress(Decode<UpdateProgressInput>(payload)),
                 StudyOperations.SetSessionState => SetState(Decode<SetSessionStateInput>(payload)),
+                RevisionOperations.ChapterRevision => ReadChapterRevision(Decode<ChapterRevisionInput>(payload)),
+                RevisionOperations.SaveConcept => SaveConcept(Decode<ConceptInput>(payload)),
+                RevisionOperations.RecordAttempt => RecordAttempt(Decode<AttemptInput>(payload)),
+                RevisionOperations.ScheduleRetest => ScheduleRetest(Decode<RetestInput>(payload)),
                 _ => throw new StudyException("INVALID_INPUT", "Unknown study operation.")
             };
         }
@@ -107,7 +111,9 @@ public sealed partial class StudyDatabase
             cursor = questions[^1].Id;
         }
 
-        return Success(Revision(connection, tx), new StudyContext([.. subjects], session, [.. questions], cursor, [.. papers]));
+        ChapterRevision? chapter = input.ChapterId is null ? null : LoadChapter(connection, tx, new(input.ChapterId, null), subject);
+        return Success(Revision(connection, tx), new StudyContext([.. subjects], session, [.. questions], cursor, [.. papers],
+            ListChapters(connection, tx, subject), DueRetests(connection, tx, subject), chapter));
     }
 
     private StudyReply Write<T>(string operation, Guid requestId, T input,

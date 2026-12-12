@@ -27,7 +27,7 @@ var server = builder.Services.AddMcpServer(options =>
 if (fixture)
     server.WithTools<FixtureTools>();
 else
-    server.WithTools<StudyTools>();
+    server.WithTools<StudyTools>().WithTools<RevisionTools>();
 
 await builder.Build().RunAsync();
 return 0;
