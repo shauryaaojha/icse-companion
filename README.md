@@ -29,3 +29,11 @@ Complete Setup to import registered subjects into SQLite. The Now, Progress and 
 
 For MCP protocol diagnostics, run the broker with `--fixture` and point a local stdio MCP test client at the built `Companion.Mcp.exe` with argument `--fixture`. The fixture tools `fixture_status` and `fixture_write_receipt` use a separate pipe and in-memory data. The write requires a UUID request ID and returns the same revision on retry. Real ChatGPT Desktop installation and production tools are separate milestones.
 
+
+## MCP study preview
+
+With the Home broker running, launch the built Companion.Mcp executable using
+`--local` from a local stdio MCP client. Use the same profile and runtime settings
+as the broker. The study preview provides context, paper registration, session
+start/resume, session state and question progress. Reuse request IDs after uncertain
+writes and read current context before reissuing a stale command.

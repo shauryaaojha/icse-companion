@@ -44,6 +44,9 @@ internal sealed class LocalPipeServer
 
         try
         {
+            if (request is { Payload: { } payload, Registration: null })
+                return new(request.CorrelationId, null, null, database.ExecuteStudy(request.Operation, payload));
+
             switch (request)
             {
                 case { Operation: LocalBrokerClient.SnapshotOperation, Registration: null }:

@@ -54,6 +54,9 @@
           "Companion.Domain": "[1.0.0, )"
         }
       },
+      "companion.contracts": {
+        "type": "Project"
+      },
       "companion.domain": {
         "type": "Project"
       }

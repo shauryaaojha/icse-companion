@@ -53,6 +53,7 @@
         "type": "Project",
         "dependencies": {
           "Companion.Application": "[1.0.0, )",
+          "Companion.Contracts": "[1.0.0, )",
           "Microsoft.Data.Sqlite": "[10.0.16, )"
         }
       },

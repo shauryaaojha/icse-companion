@@ -1,6 +1,8 @@
 using System.IO.Pipes;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
+using Companion.Contracts.Study;
 using Companion.Contracts.Diagnostics;
 
 namespace Companion.Contracts.Local;
@@ -23,21 +25,32 @@ public static class LocalProfile
 }
 
 public sealed record RegistrationImport(Guid DraftId, long Sequence, string Subjects, string Language, string Electives);
-public sealed record LocalRequest(int Version, Guid CorrelationId, string Operation, RegistrationImport? Registration);
+public sealed record LocalRequest(int Version, Guid CorrelationId, string Operation, RegistrationImport? Registration, JsonElement? Payload = null);
 public sealed record StudySnapshot(long Revision, string[] Subjects, int PaperCount, int QuestionCount,
     int FinishedQuestions, string? ActivePaper, string? SessionState, string? Checkpoint);
 
-public sealed record LocalResponse(Guid CorrelationId, StudySnapshot? Snapshot, string? Error);
+public sealed record LocalResponse(Guid CorrelationId, StudySnapshot? Snapshot, string? Error, StudyReply? Study = null);
 
 public sealed class LocalBrokerClient
 {
     public const string SnapshotOperation = "get_dashboard_snapshot";
     public const string ImportOperation = "import_registration";
 
-    public async Task<LocalResponse> GetSnapshotAsync(RegistrationImport? registration, CancellationToken cancellationToken)
+    public Task<LocalResponse> GetSnapshotAsync(RegistrationImport? registration, CancellationToken cancellationToken) =>
+        SendAsync(new LocalRequest(1, Guid.NewGuid(), registration is null ? SnapshotOperation : ImportOperation,
+            registration), cancellationToken);
+
+    public async Task<StudyReply> SendStudyAsync(string operation, object input, CancellationToken cancellationToken)
     {
-        var request = new LocalRequest(1, Guid.NewGuid(),
-            registration is null ? SnapshotOperation : ImportOperation, registration);
+        var request = new LocalRequest(1, Guid.NewGuid(), operation, null,
+            JsonSerializer.SerializeToElement(input, FixtureProtocol.Json));
+        LocalResponse response = await SendAsync(request, cancellationToken);
+        return response.Study ?? new(0, null, new("TEMPORARY_UNAVAILABLE",
+            response.Error ?? "Study broker did not return a result."));
+    }
+
+    private static async Task<LocalResponse> SendAsync(LocalRequest request, CancellationToken cancellationToken)
+    {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(TimeSpan.FromSeconds(3));
 

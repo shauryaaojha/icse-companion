@@ -6,10 +6,10 @@ namespace Companion.Infrastructure.Sqlite;
 public sealed record StudyReadModel(long Revision, string[] Subjects, int PaperCount, int QuestionCount,
     int FinishedQuestions, string? ActivePaper, string? SessionState, string? Checkpoint);
 
-public sealed class StudyDatabase
+public sealed partial class StudyDatabase
 {
-    private const int CurrentVersion = 2;
-    private static readonly string[] Migrations = ["001-foundation.sql", "002-study.sql"];
+    private const int CurrentVersion = 3;
+    private static readonly string[] Migrations = ["001-foundation.sql", "002-study.sql", "003-tutoring.sql"];
     private readonly string connectionString;
     private readonly string databasePath;
 
