@@ -14,6 +14,7 @@ Start with the [original product plan](../icse-2027-windows-app-build-plan.md) a
 | [Build phases](build-phases.md) | Ordered tasks, dependencies and phase gates |
 | [Verification and release](release.md) | Test matrix, Windows Home installation and restore |
 | [Install and recover](installation.md) | Installer, recovery workflow and artifact builds |
+| [First-paper pilot](rollout.md) | Account verification and the first study-session acceptance checks |
 | [Research and decisions](research.md) | Sources, assumptions and open decisions |
 
 GitHub Spec Kit recommends a constitution, specification, technical plan and executable tasks, with a consistency check before implementation. Here those are supplemented with desktop UX, data and integration specs plus verification and rollout because the app spans Windows accounts, a local database and ChatGPT. [GitHub Spec Kit quickstart](https://github.github.com/spec-kit/quickstart.html)
