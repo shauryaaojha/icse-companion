@@ -1,6 +1,0 @@
-{
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "icse-companion",
-  "version": "0.2.0",
-  "description": "Guide ICSE paper practice and save structured study progress to the local Windows Companion."
-}

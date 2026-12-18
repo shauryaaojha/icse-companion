@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" />
-    <ProjectReference Include="../Companion.Application/Companion.Application.csproj" />
-    <ProjectReference Include="../Companion.Contracts/Companion.Contracts.csproj" />
-    <EmbeddedResource Include="Sqlite/Migrations/*.sql" />
-  </ItemGroup>
-</Project>

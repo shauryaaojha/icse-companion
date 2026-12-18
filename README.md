@@ -1,107 +1,94 @@
-# ICSE Companion
+# Abhyās · ICSE Companion
 
-[![Windows build](https://github.com/shauryaaojha/icse-companion/actions/workflows/windows.yml/badge.svg)](https://github.com/shauryaaojha/icse-companion/actions/workflows/windows.yml)
+[![CI](https://github.com/shauryaaojha/icse-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/shauryaaojha/icse-companion/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A local-first Windows 11 study companion for ICSE Class 10. It tracks sample-paper
-practice, revision notes, mistakes, retests and timed mocks in a local SQLite
-database, and exposes that data to AI tutors through a Model Context Protocol (MCP)
-server.
+A study companion for one ICSE Class X student preparing for the 2027 board exams.
+The student learns from sample papers with an AI tutor in a chat app. The tutor uses
+this app's MCP connector to save what was studied, start the laptop's study timer and
+mark sessions done after a notebook photo. The guardian watches everything live from
+any phone.
 
-## Features
+> *अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते* — the mind is held by practice and detachment (Gita 6.35). *Abhyās* means practice.
 
-- **Study sessions:** start, pause, take a break and resume, with active and break time tracked separately.
-- **Revision bank:** chapter-wise concepts linked to source questions and syllabus topics, with duplicate merging.
-- **Mistakes and retests:** stored corrections and a list of due retests.
-- **Calendar:** countdown to the next exam entry confirmed by the guardian.
-- **Printed mocks:** reading and writing timers that survive a restart. Study actions are gated while a mock is open.
-- **Guardian controls:** passphrase-protected mock setup, verified backups and offline restore.
-- **MCP server:** nine tools for context, papers, sessions, progress, notes, attempts and retests.
+## How a study day works
+
+```mermaid
+sequenceDiagram
+    participant P as Phone (chat app)
+    participant T as AI tutor
+    participant A as Abhyās (Vercel)
+    participant L as Laptop desk
+    participant G as Guardian console
+    P->>T: Photo of a sample paper
+    T->>A: find_syllabus, register_paper
+    T->>A: start_study_session
+    A-->>T: LAPTOP_UNREACHABLE (if the laptop is off)
+    A->>L: Shloka + pledge (next poll, ≤4 s)
+    L->>A: Pledge taken → 2 h focus timer
+    T->>A: save_note (repeat → ★×n), record_exam_answer
+    L->>A: Break request (earned, meal, quick or needs approval)
+    A->>G: Live status, approvals, activity feed
+    T->>A: submit_session_proof after the notebook photo
+```
+
+- **Sessions:** 4 core sessions of 2 hours a day, plus add-on sessions of 1 hour.
+- **Breaks:** one break is earned per 2 hours of focus, at most 4 a day, and one of them can be the 30-minute meal break. Quick 5-minute breaks (water, washroom) are limited to 3 a day. Any other break goes to the guardian for approval. An overrun is logged.
+- **Before a session:** a shloka from an Upanishad and a short pledge, taken by press-and-hold.
+- **During a session:** a large timer burning down like an incense stick, rotating Gita verses with what they mean at the desk, and encouragement at milestones.
+- **After a session:** a notebook photo. The tutor checks it and marks the session done, or the student scans a QR code and uploads it for the guardian.
+- **Two notebooks:**
+  - The spiral **Notes** notebook has a page range reserved for each chapter. A concept that comes up again gets ★×n instead of being rewritten.
+  - The **Exam Answers** notebook holds full board-style answers.
+- **Syllabus:** 10 subjects and 140 chapters with topics for ICSE 2027, with the official exam dates from the CISCE timetable.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Client["MCP client"] <-->|stdio| MCP["Companion.Mcp"]
-    MCP <-->|named pipe| Broker["Companion.Service"]
-    UI["Companion.Desktop (WPF)"] <-->|named pipe| Broker
-    Broker --> DB[("SQLite")]
-```
+One Next.js 16 app on Vercel ([web/](web)):
 
-The broker owns the database while the app is running. The desktop app and the MCP
-server talk to it over a named pipe restricted to the current Windows user. Writes
-carry a request ID, so retrying one does not apply it twice.
+| Part | Route | Who uses it |
+|---|---|---|
+| MCP server (10 tools) | `/api/mcp/<MCP_KEY>` | The AI tutor, on phone and desktop |
+| Study desk (installable web app) | `/desk` | The study laptop |
+| Guardian console | `/admin` | The guardian, from anywhere |
+| Photo upload | `/snap/<signed token>` | The student's phone |
 
-Built with C#, .NET 10, WPF, CommunityToolkit.Mvvm, Microsoft.Data.Sqlite and the
-MCP C# SDK. See [architecture](docs/architecture.md) and the
-[MCP and IPC contract](docs/contract.md).
-
-## Status
-
-Working preview for a single student on one PC.
-
-- The MCP workflow has been tested with a protocol client. It has not yet been verified in a real ChatGPT Desktop account.
-- The installer is unsigned and must be built locally. There is no published download yet.
-- CI checks that Debug and Release builds compile without warnings. There is no automated test suite yet.
+Data lives in Postgres (Neon in production, embedded PGlite locally) through Drizzle.
+Notebook photos are private Vercel Blobs that only the signed-in guardian can open.
+The laptop polls every 4 seconds, which doubles as its heartbeat. That is how the
+tutor knows whether the laptop is reachable. If the laptop goes silent for more than
+2 minutes during focus, that time is not counted.
 
 ## Run locally
 
-Requires Windows 11 and the .NET SDK version in [global.json](global.json). In PowerShell:
+Requires Node.js 22.
 
 ```powershell
-git clone https://github.com/shauryaaojha/icse-companion.git
-cd icse-companion
-dotnet restore ICSE.Companion.sln --locked-mode
-dotnet build ICSE.Companion.sln --no-restore --warnaserror
+cd web
+npm install
+npm run dev
 ```
 
-Start the broker in one terminal:
+Open http://localhost:3000. Locally the guardian password is `abhyas` and the
+tutor connector URL is `http://localhost:3000/api/mcp/dev-tutor-key`. Data is stored
+in `web/.data/`. To pair the desk, go to **Admin → Settings → Pair a laptop**, then
+open `/desk` and enter the code.
 
-```powershell
-dotnet run --project src/Companion.Service --no-build -- --local
-```
+Checks: `npm run lint`, `npm run typecheck`, `npm run build`. For the end-to-end
+test, start a server and run `npm run smoke`. CI does all four.
 
-Start the desktop app in a second terminal, as the same Windows user:
+## Deploy and connect
 
-```powershell
-dotnet run --project src/Companion.Desktop --no-build
-```
+See [docs/deploy.md](docs/deploy.md). It covers Vercel, Neon, Blob, the env vars,
+pairing the laptop, and adding the connector to the tutor.
 
-Complete Setup to import the registered subjects. Data is stored in
-`%LOCALAPPDATA%\ICSECompanion\Development`. To keep test data separate, set
-`ICSE_COMPANION_DEV_PROFILE` to the same absolute scratch directory in both
-terminals. Close the app and stop the broker with Ctrl+C before switching profiles.
+## Docs
 
-## Connect an MCP client
-
-With the broker running, configure a local stdio MCP client to launch the built
-`Companion.Mcp.exe` with the argument `--local`. Use the same profile settings as the
-broker. Reuse the request ID when retrying an uncertain write, and read the current
-context again after a stale-state error.
-
-For protocol diagnostics, run both the broker and the MCP server with `--fixture`.
-This uses a separate pipe and in-memory data.
-
-## Build the installer and plugin
-
-Install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run these after the
-restore step above:
-
-```powershell
-./packaging/Build-WindowsInstaller.ps1
-./packaging/Build-DesktopPlugin.ps1
-```
-
-Output goes to `artifacts/`. See [install and recovery](docs/installation.md) for
-upgrades and backup restore.
-
-## Documentation
-
-Start with the [documentation index](docs/README.md), which covers requirements, the
-data model, the UX, build phases and release checks.
+- [Flow, catches and fixes](docs/flow.md)
+- [Design system](docs/design.md)
+- [Deploy](docs/deploy.md)
+- [Original product plan (v1, WPF)](docs/archive/original-product-plan.md). The v1 Windows app is at tag `v0.7.2-wpf`.
 
 ## License
 
-[MIT](LICENSE) © 2026 Shaurya Ojha
-
-This is an independent project. It is not affiliated with or endorsed by CISCE.
+[MIT](LICENSE) © 2026 Shaurya Ojha. Independent project, not affiliated with or endorsed by CISCE.

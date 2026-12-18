@@ -1,0 +1,29 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      ADMIN_PASSWORD: ci-admin-password
+      SESSION_SECRET: ci-session-secret-0123456789abcdefghij
+      MCP_KEY: ci-mcp-key-0123456789abcdefgh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - name: End-to-end smoke test
+        run: |
+          npx next start -p 3100 &
+          npx --yes wait-on@8.0.4 -t 60000 http://localhost:3100/desk
+          BASE=http://localhost:3100 npm run smoke
