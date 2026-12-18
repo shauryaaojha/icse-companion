@@ -47,14 +47,14 @@ vercel --prod
 
 The connector URL and the tutor instructions are in **Admin → Settings → Connect the AI tutor**.
 
-**Claude (recommended):**
-1. On claude.ai (web), go to Settings → Connectors, choose Add custom connector, and paste the URL.
+**ChatGPT (chosen):**
+1. In ChatGPT on the web, add a custom MCP server from Plugins. Paste the URL and choose no authentication.
 2. Create a Project for the student and paste the tutor instructions into it.
-3. The connector also works in the Claude iOS and Android apps once it has been added on the web.
+3. Chats in that project open on the phone too.
 
-**ChatGPT:**
-1. In ChatGPT (web), add a custom MCP server from Plugins, and paste the instructions into a Project.
-2. As of December 2026, OpenAI's help center lists custom MCP servers with full (write) support only for Business and Enterprise/Edu, connected on the web. Check the student's plan before relying on it, especially on the phone.
+OpenAI's help center (Dec 2026) documents full write support for custom MCP servers on Business and Enterprise/Edu plans, connected on the web. Test a save (for example `register_paper`) on the student's own account and on the phone before relying on it.
+
+**Fallback, Claude:** on claude.ai (web), go to Settings → Connectors, add a custom connector with the same URL, and put the instructions in a Project. A connector added on the web also works in the Claude phone apps.
 
 Test it by saying: "Call get_study_context and tell me if my laptop is reachable."
 
