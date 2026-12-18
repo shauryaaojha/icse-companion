@@ -99,7 +99,7 @@ export async function notebookMap(db: DB) {
 
 export function where(loc: { book: number; from: number; to: number } | undefined, books: number) {
   if (!loc) return "not in the notebook map";
-  return `${books > 1 ? `Notes book ${loc.book}, ` : ""}pages ${loc.from}–${loc.to}`;
+  return `${books > 1 ? `Notes book ${loc.book}` : "Notes notebook"}, pages ${loc.from}–${loc.to}`;
 }
 
 // ---------------------------------------------------------------- papers

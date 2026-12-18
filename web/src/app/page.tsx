@@ -23,6 +23,9 @@ export default function Home() {
             <span className="mt-1 block text-sm text-ink-2">Live status, breaks, notebooks and progress from any phone.</span>
           </Link>
         </div>
+        <Link href="/guide" className="mt-6 inline-block text-saffron underline-offset-4 hover:underline">
+          See the walkthrough →
+        </Link>
         <p className="mt-12 font-deva text-ink-3" lang="sa">अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते ॥ <span className="font-sans text-xs">Gita 6.35</span></p>
       </div>
     </main>

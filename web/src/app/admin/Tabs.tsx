@@ -180,12 +180,12 @@ export function NotebooksTab({ data }: { data: Data }) {
           <h2 className="font-serif text-lg">Latest notes</h2>
           <ul className="mt-3 space-y-3 text-sm">
             {data.recentNotes.map((n) => (
-              <li key={n.id} className="ruled rounded-md border border-rule py-2 pl-10 pr-3">
+              <li key={n.id} className="ruled rounded-md border border-rule pl-10 pr-3">
                 <p className="font-medium">
                   {n.concept} {n.stars > 1 && <span className="num text-gold">★×{n.stars}</span>}
                 </p>
                 <p className="whitespace-pre-line text-ink-2">{n.body}</p>
-                <p className="mt-1 text-xs text-ink-3">
+                <p className="text-xs text-ink-3">
                   {n.chapter} · {ago(n.updatedAt)}
                 </p>
               </li>

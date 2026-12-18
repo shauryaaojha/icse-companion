@@ -274,7 +274,12 @@ function TodayScreen({ state, act, offline, flash, now }: Common & { now: number
     <main className="min-h-dvh bg-paper">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-8">
         <Wordmark />
-        <span className="text-sm text-ink-3">{dateOf(new Date(now), { weekday: "long", day: "numeric", month: "long" })}</span>
+        <span className="flex items-center gap-5 text-sm text-ink-3">
+          <a href="/guide" className="hover:text-ink">
+            How it works
+          </a>
+          {dateOf(new Date(now), { weekday: "long", day: "numeric", month: "long" })}
+        </span>
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-16 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
@@ -359,7 +364,7 @@ function TodayScreen({ state, act, offline, flash, now }: Common & { now: number
                 {state.suggestions.map((c) => (
                   <li key={c.id} className="flex items-baseline justify-between gap-4 border-b border-rule pb-2">
                     <span>{c.title}</span>
-                    <span className="shrink-0 text-xs text-ink-3">Notes: {c.notebook}</span>
+                    <span className="shrink-0 text-xs text-ink-3">{c.notebook}</span>
                   </li>
                 ))}
               </ul>
@@ -368,7 +373,7 @@ function TodayScreen({ state, act, offline, flash, now }: Common & { now: number
         </section>
 
         <aside className="space-y-6">
-          <div className="ruled rounded-md border border-rule py-6 pl-12 pr-6">
+          <div className="margin-rule rounded-md border border-rule py-6 pl-12 pr-6">
             <p className="eyebrow mb-4">Shloka for today</p>
             <VerseBlock verse={verse} />
           </div>
@@ -511,7 +516,7 @@ function FocusScreen({ state, act, offline, flash, focusMs }: Common & { focusMs
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-2">
               {s.chapters.map((c) => (
                 <li key={c!.id}>
-                  <span className="text-ink">{c!.title}</span> · Notes {c!.notebook}
+                  <span className="text-ink">{c!.title}</span> · {c!.notebook}
                 </li>
               ))}
             </ul>

@@ -72,11 +72,11 @@ export default function Admin() {
   return (
     <main className="min-h-dvh bg-paper">
       <header className="sticky top-0 z-10 border-b border-rule bg-paper/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4 sm:flex-nowrap sm:px-8">
           <span className="py-3 font-serif text-xl">
             abhyās<span className="text-saffron">.</span>
           </span>
-          <nav className="-mb-px flex flex-1 gap-1 overflow-x-auto" aria-label="Sections">
+          <nav className="-mx-4 -mb-px order-last flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 sm:order-none sm:mx-0 sm:w-auto sm:flex-1 sm:px-0" aria-label="Sections">
             {TABS.map((t) => (
               <button
                 key={t}
@@ -89,8 +89,11 @@ export default function Admin() {
               </button>
             ))}
           </nav>
+          <a href="/guide" className="ml-auto text-xs text-ink-3 hover:text-ink">
+            Guide
+          </a>
           <button
-            className="btn btn-quiet hidden px-2 py-1 text-xs sm:inline-flex"
+            className="btn btn-quiet px-2 py-1 text-xs"
             onClick={async () => {
               await fetch("/api/admin/login", { method: "DELETE" });
               setAuthed(false);

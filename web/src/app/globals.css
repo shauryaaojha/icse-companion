@@ -113,12 +113,23 @@ body {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* A sheet of ruled notebook paper. */
+@layer components {
+/* A sheet of ruled notebook paper: 28px lines, so text inside uses 28px leading. */
 .ruled {
+  line-height: 28px;
   background-color: var(--sheet);
   background-image:
     linear-gradient(to right, transparent 27px, var(--margin) 27px, var(--margin) 28px, transparent 28px),
     repeating-linear-gradient(to bottom, transparent 0, transparent 27px, color-mix(in oklab, var(--blue) 14%, transparent) 27px, color-mix(in oklab, var(--blue) 14%, transparent) 28px);
+}
+
+/* Only the red margin line, for content whose line heights vary. */
+.margin-rule {
+  background-color: var(--sheet);
+  background-image: linear-gradient(to right, transparent 27px, var(--margin) 27px, var(--margin) 28px, transparent 28px);
+}
+.ruled * {
+  line-height: 28px;
 }
 
 .card {
@@ -195,6 +206,7 @@ body {
   outline: 2px solid var(--blue);
   outline-offset: 0;
   border-color: var(--blue);
+}
 }
 
 /* Study mode: the incense stick that burns down as the session goes. */
