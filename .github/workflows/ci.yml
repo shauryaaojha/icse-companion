@@ -27,3 +27,12 @@ jobs:
           npx next start -p 3100 &
           npx --yes wait-on@8.0.4 -t 60000 http://localhost:3100/desk
           BASE=http://localhost:3100 npm run smoke
+
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: desktop/global.json
+      - run: dotnet build desktop/Abhyas.Desktop -c Release

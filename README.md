@@ -44,14 +44,20 @@ sequenceDiagram
 
 ## Architecture
 
-One Next.js 16 app on Vercel ([web/](web)):
+Two parts: a Windows app on the study laptop, and one Next.js 16 app on Vercel that
+holds the data, the tutor connector and the guardian console.
 
-| Part | Route | Who uses it |
+| Part | Where | Who uses it |
 |---|---|---|
-| MCP server (10 tools) | `/api/mcp/<MCP_KEY>` | The AI tutor, on phone and desktop |
-| Study desk (installable web app) | `/desk` | The study laptop |
-| Guardian console | `/admin` | The guardian, from anywhere |
-| Photo upload | `/snap/<signed token>` | The student's phone |
+| Study desk, C# WPF ([desktop/](desktop)) | The study laptop | The student |
+| MCP server (10 tools) | Vercel `/api/mcp/<MCP_KEY>` | The AI tutor, on phone and desktop |
+| Guardian console | Vercel `/admin` | The guardian, from anywhere |
+| Photo upload | Vercel `/snap/<signed token>` | The student's phone |
+| Web desk (backup) | Vercel `/desk` | Any browser, if the Windows app is unavailable |
+
+The tutor must be able to reach the connector from the phone, so the connector runs in
+the cloud and not on the laptop. The Windows app is a client of the same API as the web
+desk. See [docs/desktop.md](docs/desktop.md).
 
 Data lives in Postgres (Neon in production, embedded PGlite locally) through Drizzle.
 Notebook photos are private Vercel Blobs that only the signed-in guardian can open.
@@ -77,6 +83,13 @@ open `/desk` and enter the code.
 Checks: `npm run lint`, `npm run typecheck`, `npm run build`. For the end-to-end
 test, start a server and run `npm run smoke`. CI does all four.
 
+The Windows app needs the .NET 10 SDK:
+
+```powershell
+dotnet run --project desktop/Abhyas.Desktop            # talks to production
+powershell -File desktop/packaging/build-installer.ps1 # builds the installer
+```
+
 ## Deploy and connect
 
 See [docs/deploy.md](docs/deploy.md). It covers Vercel, Neon, Blob, the env vars,
@@ -87,6 +100,7 @@ pairing the laptop, and adding the connector to the tutor.
 - [Flow, catches and fixes](docs/flow.md)
 - [Design system](docs/design.md)
 - [Deploy](docs/deploy.md)
+- [Windows desk app](docs/desktop.md)
 - [Original product plan (v1, WPF)](docs/archive/original-product-plan.md). The v1 Windows app is at tag `v0.7.2-wpf`.
 
 ## License

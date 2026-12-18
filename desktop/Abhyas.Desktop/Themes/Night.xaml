@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Night desk: study mode. Merged into a study screen's resources so DynamicResource picks these up. -->
+  <SolidColorBrush x:Key="Paper" Color="#12110F" />
+  <SolidColorBrush x:Key="Sheet" Color="#1B1916" />
+  <SolidColorBrush x:Key="Sheet2" Color="#211E1A" />
+  <SolidColorBrush x:Key="Ink" Color="#EDE5D6" />
+  <SolidColorBrush x:Key="Ink2" Color="#C4BAA8" />
+  <SolidColorBrush x:Key="Ink3" Color="#8F8574" />
+  <SolidColorBrush x:Key="Rule" Color="#2E2A25" />
+  <SolidColorBrush x:Key="RuleStrong" Color="#443E36" />
+  <SolidColorBrush x:Key="Margin" Color="#6D3F35" />
+  <SolidColorBrush x:Key="Saffron" Color="#E2763A" />
+  <SolidColorBrush x:Key="SaffronHover" Color="#EC8A52" />
+  <SolidColorBrush x:Key="SaffronInk" Color="#1B0F06" />
+  <SolidColorBrush x:Key="Gold" Color="#DEB24A" />
+  <SolidColorBrush x:Key="Leaf" Color="#7FB490" />
+  <SolidColorBrush x:Key="Alarm" Color="#EE7A62" />
+
+  <!-- Lamp light falling from the top of the screen. -->
+  <RadialGradientBrush x:Key="Lamp" Center="0.5,-0.08" GradientOrigin="0.5,-0.08" RadiusX="0.75" RadiusY="0.62">
+    <GradientStop Color="#2A1D12" Offset="0" />
+    <GradientStop Color="#12110F" Offset="1" />
+  </RadialGradientBrush>
+</ResourceDictionary>
