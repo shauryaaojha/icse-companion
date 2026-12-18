@@ -38,19 +38,23 @@ Fonts: Fraunces and Tiro Devanagari Sanskrit, both under the SIL Open Font Licen
 
 ## Install on the study laptop
 
-1. Build the installer: `powershell -File desktop/packaging/build-installer.ps1`.
-   It publishes a self-contained `Abhyas.exe` (no .NET install needed on the laptop)
-   and writes `desktop/artifacts/Abhyas-<version>-setup.exe`.
-2. Run the setup on the laptop. It installs per user, needs no admin rights, and
-   starts the app.
+1. On the student's laptop, open **https://abhyas-kohl.vercel.app/download** in any
+   browser. It downloads `Abhyas-setup.exe`, the latest installer from
+   [GitHub Releases](https://github.com/shauryaaojha/icse-companion/releases/latest).
+2. Run it. Windows SmartScreen shows "Windows protected your PC" because the installer
+   is not code-signed: choose **More info → Run anyway**. It installs for the current
+   user, needs no admin rights and no .NET install, and opens the app.
 3. In the guardian console, open **Settings → Pair a laptop** and type the 6-digit
    code into the app.
 
-The installer is unsigned, so Windows SmartScreen shows "Windows protected your PC".
-Choose **More info → Run anyway**.
+From then on it starts at sign-in and lives in the tray. Uninstall it from Windows
+Settings → Apps; that removes the app, the startup entry and the local token. The study
+record stays in the cloud.
 
-Uninstalling removes the app, the Run entry and the local token. The study record
-stays in the cloud.
+To publish a new version: bump the version, run
+`powershell -File desktop/packaging/build-installer.ps1 -Version x.y.z`, and attach the
+setup file to a new GitHub release under the name `Abhyas-setup.exe` so the download
+link keeps working. The installed app is replaced in place.
 
 ## Test runs
 
