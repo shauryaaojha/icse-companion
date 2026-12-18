@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+/*
+ * Abhyas design tokens. "Paper" for planning and the guardian console,
+ * "Night desk" for study mode. See docs/design.md.
+ */
+:root {
+  --paper: #f3ede2;
+  --sheet: #fbf8f1;
+  --sheet-2: #f7f1e6;
+  --ink: #1d1a16;
+  --ink-2: #4a433b;
+  --ink-3: #776d61;
+  --rule: #e1d7c6;
+  --rule-strong: #cbbfab;
+  --margin: #d5a08f;
+  --blue: #2d4a7c;
+  --saffron: #b8501a;
+  --saffron-ink: #fff8f0;
+  --gold: #9c7110;
+  --leaf: #37694a;
+  --alarm: #a8321f;
+  --ember: #f08a3c;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12110f;
+    --sheet: #1b1916;
+    --sheet-2: #211e1a;
+    --ink: #ede5d6;
+    --ink-2: #c4baa8;
+    --ink-3: #8f8574;
+    --rule: #2e2a25;
+    --rule-strong: #443e36;
+    --margin: #6d3f35;
+    --blue: #93acd8;
+    --saffron: #e2763a;
+    --saffron-ink: #1b0f06;
+    --gold: #deb24a;
+    --leaf: #7fb490;
+    --alarm: #ee7a62;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"],
+.night {
+  --paper: #12110f;
+  --sheet: #1b1916;
+  --sheet-2: #211e1a;
+  --ink: #ede5d6;
+  --ink-2: #c4baa8;
+  --ink-3: #8f8574;
+  --rule: #2e2a25;
+  --rule-strong: #443e36;
+  --margin: #6d3f35;
+  --blue: #93acd8;
+  --saffron: #e2763a;
+  --saffron-ink: #1b0f06;
+  --gold: #deb24a;
+  --leaf: #7fb490;
+  --alarm: #ee7a62;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-sheet-2: var(--sheet-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-margin: var(--margin);
+  --color-blue: var(--blue);
+  --color-saffron: var(--saffron);
+  --color-saffron-ink: var(--saffron-ink);
+  --color-gold: var(--gold);
+  --color-leaf: var(--leaf);
+  --color-alarm: var(--alarm);
+  --color-ember: var(--ember);
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display), Georgia, serif;
+  --font-deva: var(--font-deva), var(--font-display), serif;
+  --radius-card: 6px;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--saffron) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* A sheet of ruled notebook paper. */
+.ruled {
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(to right, transparent 27px, var(--margin) 27px, var(--margin) 28px, transparent 28px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 27px, color-mix(in oklab, var(--blue) 14%, transparent) 27px, color-mix(in oklab, var(--blue) 14%, transparent) 28px);
+}
+
+.card {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
+  color: var(--ink);
+  transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--sheet-2);
+  border-color: var(--ink-3);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--saffron);
+  border-color: var(--saffron);
+  color: var(--saffron-ink);
+}
+.btn-primary:hover {
+  background: color-mix(in oklab, var(--saffron) 88%, black);
+  border-color: color-mix(in oklab, var(--saffron) 88%, black);
+}
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+}
+.btn-quiet:hover {
+  background: var(--sheet-2);
+  border-color: var(--rule);
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.9375rem;
+}
+.field:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 0;
+  border-color: var(--blue);
+}
+
+/* Study mode: the incense stick that burns down as the session goes. */
+.incense {
+  position: relative;
+  height: 3px;
+  background: var(--rule-strong);
+  border-radius: 2px;
+}
+.incense > .burnt {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(to right, color-mix(in oklab, var(--ink-3) 40%, transparent), var(--ink-3));
+  border-radius: 2px;
+}
+.incense > .ember {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow:
+    0 0 10px 3px color-mix(in oklab, var(--ember) 55%, transparent),
+    0 0 28px 8px color-mix(in oklab, var(--ember) 20%, transparent);
+  animation: ember 2.8s ease-in-out infinite;
+}
+@keyframes ember {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(0.86);
+  }
+}
+
+.lamp {
+  background:
+    radial-gradient(1200px 520px at 50% -8%, color-mix(in oklab, var(--ember) 11%, transparent), transparent 70%),
+    var(--paper);
+}
+
+.fade-in {
+  animation: fadeIn 600ms ease both;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Press-and-hold pledge button fill. */
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: color-mix(in oklab, var(--saffron-ink) 22%, transparent);
+  transform: scaleX(var(--p, 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
