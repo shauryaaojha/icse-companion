@@ -112,3 +112,52 @@ public static class WisdomStore
         return System.Text.Json.JsonSerializer.Deserialize<Wisdom>(s, ApiClient.Json)!;
     }
 }
+
+/// <summary>
+/// Force-closes distracting apps during pledge and focus. ChatGPT, the Windows shell and
+/// Abhyas itself are never closed, whatever the guardian's list says.
+/// </summary>
+public static class FocusGuard
+{
+    public static readonly string[] DefaultApps = ["brave", "chrome", "msedge", "firefox", "opera", "vivaldi", "WhatsApp", "WhatsApp.Root", "Telegram", "Discord"];
+
+    private static readonly HashSet<string> Protected = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "chatgpt", "abhyas", "explorer", "msedgewebview2", "dwm", "winlogon", "csrss", "svchost", "system", "taskmgr", "searchhost", "startmenuexperiencehost", "shellexperiencehost",
+    };
+
+    private static readonly Dictionary<string, string> Labels = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["brave"] = "Brave", ["chrome"] = "Chrome", ["msedge"] = "Edge", ["firefox"] = "Firefox", ["opera"] = "Opera",
+        ["vivaldi"] = "Vivaldi", ["whatsapp"] = "WhatsApp", ["whatsapp.root"] = "WhatsApp", ["telegram"] = "Telegram", ["discord"] = "Discord",
+    };
+
+    public static string Label(string name) => Labels.TryGetValue(name, out var l) ? l : name;
+
+    /// <summary>Kills every process with a listed name in this Windows session. Returns the labels of what was closed.</summary>
+    public static IReadOnlyList<string> CloseBlocked(IEnumerable<string> names)
+    {
+        int session = System.Diagnostics.Process.GetCurrentProcess().SessionId;
+        int self = Environment.ProcessId;
+        var closed = new List<string>();
+        foreach (var raw in names)
+        {
+            var name = raw.Trim();
+            if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name = name[..^4];
+            if (name.Length == 0 || Protected.Contains(name)) continue;
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName(name))
+            {
+                try
+                {
+                    if (p.Id == self || p.SessionId != session) continue;
+                    p.Kill(entireProcessTree: true);
+                    var label = Label(name);
+                    if (!closed.Contains(label)) closed.Add(label);
+                }
+                catch (Exception) { /* already gone, or elevated: skip */ }
+                finally { p.Dispose(); }
+            }
+        }
+        return closed;
+    }
+}

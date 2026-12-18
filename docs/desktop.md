@@ -15,9 +15,11 @@ console and the tutor see one record.
 | Chime | A soft bell when a session starts, a break ends or the session is complete. |
 | Offline | The focus and break clocks keep counting locally. Actions wait for the connection; a banner says so. |
 | One copy | A second launch brings the running window forward. |
+| Closes distractions | From the pledge until a break, every 2 s it force-closes the apps in **Admin → Settings → Apps closed during a session** (default: Brave, Chrome, Edge, Firefox, Opera, Vivaldi, WhatsApp, Telegram, Discord). ChatGPT, Explorer and Abhyas are never closed. Each closing is logged for the guardian. Breaks and the proof screen leave apps alone. |
 
-It does not lock other apps. The guardian sees focused minutes, and focus time is not
-counted if the laptop goes silent for more than two minutes.
+It closes listed apps but does not block everything: an app not on the list, or one
+running as administrator, stays open. The browsers restore their tabs when reopened.
+The web desk (`/desk`) cannot close apps.
 
 ## Files
 

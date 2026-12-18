@@ -161,7 +161,43 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (Screen != Screen.Pair && ++_sinceFetch >= PollSeconds) await Poll();
         Render();
+        await GuardFocus();
     }
+
+    // ------------------------------------------------------------- focus guard
+
+    private int _guardTick;
+    private bool _guarding;
+    private readonly HashSet<string> _unreported = [];
+    private DateTime _reportedAt = DateTime.MinValue;
+
+    /// <summary>During pledge and focus, close blocked apps every 2 s and tell the guardian (at most once a minute).</summary>
+    private async Task GuardFocus()
+    {
+        if (Screen is not (Screen.Pledge or Screen.Focus) || _guarding || ++_guardTick % 2 != 0) return;
+        var apps = _state?.Rules.BlockedApps ?? FocusGuard.DefaultApps;
+        if (apps.Length == 0) return;
+        _guarding = true;
+        try
+        {
+            var closed = await Task.Run(() => FocusGuard.CloseBlocked(apps));
+            if (closed.Count > 0)
+            {
+                ShowFlash($"Closed {string.Join(", ", closed)}. Only ChatGPT stays open while you study.");
+                _unreported.UnionWith(closed);
+            }
+            if (_unreported.Count > 0 && DateTime.UtcNow - _reportedAt > TimeSpan.FromMinutes(1))
+            {
+                var list = _unreported.ToArray();
+                _reportedAt = DateTime.UtcNow;
+                try { await _api.ActAsync("apps_closed", new { apps = list }); _unreported.Clear(); }
+                catch (Exception) { /* offline: report with the next batch */ }
+            }
+        }
+        finally { _guarding = false; }
+    }
+
+    public string GuardLine => "While you study, Abhyās closes browsers, WhatsApp and other distractions. ChatGPT stays open.";
 
     private async Task Poll()
     {

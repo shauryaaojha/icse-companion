@@ -237,6 +237,7 @@
               <TextBlock Text="Sankalp" FontFamily="{StaticResource Display}" FontSize="26" />
               <TextBlock Text="{Binding PledgeText}" TextWrapping="Wrap" FontSize="18" LineHeight="30" Foreground="{DynamicResource Ink2}" Margin="0,12,0,0" />
               <c:HoldButton Content="Hold to take the pledge" Command="{Binding PledgeCommand}" HorizontalAlignment="Left" Width="320" Padding="0,16" Margin="0,30,0,0" FontSize="15" />
+              <TextBlock Text="{Binding GuardLine}" Foreground="{DynamicResource Ink3}" FontSize="13.5" TextWrapping="Wrap" Margin="0,14,0,0" />
             </StackPanel>
           </Border>
         </StackPanel>

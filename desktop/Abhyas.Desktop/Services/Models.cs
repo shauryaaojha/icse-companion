@@ -100,6 +100,8 @@ public sealed record Rules
     public int MealBreakMinutes { get; init; } = 30;
     public int QuickBreakMinutes { get; init; } = 5;
     public int BreakEveryMinutes { get; init; } = 120;
+    /// <summary>Process names closed during pledge and focus. Older servers do not send it; use the defaults.</summary>
+    public string[] BlockedApps { get; init; } = FocusGuard.DefaultApps;
 }
 
 public sealed record Subject

@@ -18,7 +18,11 @@ export type Rules = {
   offlineAfterSeconds: number; // laptop is unreachable after this silence
   notebookPages: number; // pages in one Notes notebook
   pledge: string;
+  // Windows process names (without .exe) the laptop force-closes during pledge and focus.
+  blockedApps: string[];
 };
+
+export const DEFAULT_BLOCKED_APPS = ["brave", "chrome", "msedge", "firefox", "opera", "vivaldi", "WhatsApp", "WhatsApp.Root", "Telegram", "Discord"];
 
 export const DEFAULT_RULES: Rules = {
   studentName: "",
@@ -34,7 +38,22 @@ export const DEFAULT_RULES: Rules = {
   offlineAfterSeconds: 45,
   notebookPages: 200,
   pledge: DEFAULT_PLEDGE,
+  blockedApps: DEFAULT_BLOCKED_APPS,
 };
+
+/** Never closable: the tutor app, the shell, and this app itself. */
+const PROTECTED_APPS = new Set(["chatgpt", "abhyas", "explorer", "msedgewebview2", "dwm", "winlogon", "csrss", "svchost", "system", "taskmgr"]);
+
+export function cleanAppList(v: unknown): string[] {
+  const raw = Array.isArray(v) ? v : typeof v === "string" ? v.split(/[\n,]+/) : [];
+  const out: string[] = [];
+  for (const item of raw) {
+    const name = String(item).trim().replace(/\.exe$/i, "");
+    if (!/^[\w .-]{1,60}$/.test(name) || PROTECTED_APPS.has(name.toLowerCase())) continue;
+    if (!out.some((o) => o.toLowerCase() === name.toLowerCase())) out.push(name);
+  }
+  return out.slice(0, 40);
+}
 
 const NUMERIC: (keyof Rules)[] = [
   "sessionMinutes",
@@ -67,6 +86,7 @@ export async function saveRules(db: DB, patch: Partial<Rules>): Promise<Rules> {
   }
   if (typeof patch.pledge === "string" && patch.pledge.trim()) next.pledge = patch.pledge.trim().slice(0, 600);
   if (typeof patch.studentName === "string") next.studentName = patch.studentName.trim().slice(0, 60);
+  if (patch.blockedApps !== undefined) next.blockedApps = cleanAppList(patch.blockedApps);
   await db
     .insert(schema.settings)
     .values({ key: "rules", value: next })

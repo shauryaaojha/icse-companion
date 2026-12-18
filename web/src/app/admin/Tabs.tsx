@@ -335,6 +335,17 @@ export function SettingsTab({ data, run }: { data: Data; run: Run }) {
             <span className="text-ink-2">Pledge shown before every session</span>
             <textarea className="field mt-1 min-h-28" value={rules.pledge} onChange={(e) => setRules({ ...rules, pledge: e.target.value })} />
           </label>
+          <label className="block text-sm">
+            <span className="text-ink-2">Apps closed on the laptop during a session</span>
+            <textarea
+              className="field mt-1 min-h-24 font-mono text-[13px]"
+              value={Array.isArray(rules.blockedApps) ? rules.blockedApps.join("\n") : String(rules.blockedApps ?? "")}
+              onChange={(e) => setRules({ ...rules, blockedApps: e.target.value.split("\n") })}
+            />
+            <span className="mt-1 block text-xs text-ink-3">
+              One Windows process name per line, as Task Manager’s Details tab shows it, without .exe. Closed from the pledge until a break; ChatGPT is never closed.
+            </span>
+          </label>
           <button className="btn btn-primary">Save rules</button>
         </form>
       </section>

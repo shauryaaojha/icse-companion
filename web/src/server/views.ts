@@ -96,6 +96,7 @@ function pickRules(r: Rules) {
     mealBreakMinutes: r.mealBreakMinutes,
     quickBreakMinutes: r.quickBreakMinutes,
     breakEveryMinutes: r.breakEveryMinutes,
+    blockedApps: r.blockedApps,
   };
 }
 
