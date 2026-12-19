@@ -2,6 +2,7 @@
 
 [![Windows build](https://github.com/shauryaaojha/icse-companion/actions/workflows/windows.yml/badge.svg)](https://github.com/shauryaaojha/icse-companion/actions/workflows/windows.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/shauryaaojha-icse-companion-j76e3m?v=a0aedc0f5ed6510c2ffb3f364cb36bae)](https://m8ven.ai/mcp/shauryaaojha-icse-companion-j76e3m?s=readme)
 
 A local-first Windows 11 study companion for ICSE Class 10. It tracks sample-paper
 practice, revision notes, mistakes, retests and timed mocks in a local SQLite
